@@ -25,8 +25,46 @@ function store() {
     removeItem: (key) => values.delete(key)
   };
 }
-const source = (await readFile(new URL('../thread-flow.js', import.meta.url), 'utf8'))
-  .replace(/^import[\s\S]*?from '\.\/thread-(?:state|design|topics|content|editorial)\.mjs';\r?\n/gm, '');
+// Voer ieder paginascript met zijn eigen imports uit in de nagebootste browser.
+// Alleen externe bronantwoorden worden vervangen; de paginacode wordt echt uitgevoerd.
+async function loadPageScript(scriptUrl, context, replacements) {
+  const loadedModules = new Map(replacements);
+  async function loadModule(moduleUrl) {
+    if (loadedModules.has(moduleUrl.href)) {
+      return loadedModules.get(moduleUrl.href);
+    }
+    let source = await readFile(moduleUrl, 'utf8');
+    const importedModules = [];
+    const importPattern = /^import\s*\{([^}]+)\}\s*from\s*['"]([^'"]+)['"];?/gm;
+    const imports = [...source.matchAll(importPattern)];
+    for (const imported of imports) {
+      const dependency = await loadModule(new URL(imported[2], moduleUrl));
+      for (const importedName of imported[1].split(',')) {
+        assert.ok(Object.hasOwn(dependency, importedName.trim()), moduleUrl.href + ': missing export ' + importedName.trim());
+      }
+      const importIndex = importedModules.push(dependency) - 1;
+      source = source.replace(imported[0], 'const {' + imported[1] + '} = importedModules[' + importIndex + '];');
+    }
+    const exportedNames = [];
+    for (const exported of source.matchAll(/^export (?:async )?(?:function|const|let) (\w+)/gm)) {
+      exportedNames.push(exported[1]);
+    }
+    source = source.replace(/^export \{([^}]+)\};?/gm, function collectExports(statement, names) {
+      for (const name of names.split(',')) {
+        exportedNames.push(name.trim());
+      }
+      return '';
+    });
+    source = source.replace(/^export /gm, '');
+    const wrapper = '(function(importedModules) { "use strict";\n' + source
+      + '\nreturn {' + exportedNames.join(',') + '};\n})';
+    const moduleFunction = vm.runInContext(wrapper, context, { filename: moduleUrl.pathname });
+    const moduleExports = moduleFunction(importedModules);
+    loadedModules.set(moduleUrl.href, moduleExports);
+    return moduleExports;
+  }
+  return loadModule(scriptUrl);
+}
 
 async function mount(page, storage, { search = '', htmlFile, profile = null, profiles = {}, profileLoader, profileLookup, denyStorageAccess = false,
   fetch = async () => { throw new Error('Offline: unexpected fetch'); } } = {}) {
@@ -59,7 +97,7 @@ async function mount(page, storage, { search = '', htmlFile, profile = null, pro
   let timerId = 0;
   let now = 100000;
   const location = { search, href: '' };
-  const context = vm.createContext({ ...core, ...design, ...topics,
+  const context = vm.createContext({
     quickReadContent: content.quickReadContent,
     topicOneLiner: content.topicOneLiner, topicEvidence: (name, category) => content.topicEvidence(name, category, { storage }),
     imagePresentation: content.imagePresentation, relationshipLine,
@@ -84,11 +122,30 @@ async function mount(page, storage, { search = '', htmlFile, profile = null, pro
   if (denyStorageAccess) {
     Object.defineProperty(context, 'localStorage', { get() { throw new Error('Storage access denied'); } });
   }
-  vm.runInContext(source, context);
+  const scriptPath = html.match(/<script\b[^>]*src="([^"]+)"/)[1];
+  const contentReplacements = {
+    ...content,
+    getTopicProfile: context.getTopicProfile,
+    topicEvidence: context.topicEvidence,
+    topicImage: context.topicImage,
+    resolveTopicImage: context.resolveTopicImage
+  };
+  // Productiefuncties zijn alleen via imports beschikbaar, net als in een echte browser.
+  for (const name of Object.keys(contentReplacements)) {
+    delete context[name];
+  }
+  delete context.relationshipLine;
+  const replacements = [
+    [new URL('../thread-state.mjs', import.meta.url).href, core],
+    [new URL('../thread-design.mjs', import.meta.url).href, design],
+    [new URL('../thread-topics.mjs', import.meta.url).href, topics],
+    [new URL('../thread-content.mjs', import.meta.url).href, contentReplacements]
+  ];
+  const pageScript = await loadPageScript(new URL('../' + scriptPath, import.meta.url), context, replacements);
   return { elements, location, events, timers, advance: (ms) => { now += ms; },
     click: (id) => elements[id].listeners.click(),
     submit: () => elements['start-thread-form'].listeners.submit({ preventDefault() {} }),
-    generate: () => vm.runInContext('discoverConnections(currentIndex())', context) };
+    generate: () => pageScript.discoverConnections() };
 }
 
 test('optional source links survive rendering, saved state and Continue without invented links', async () => {

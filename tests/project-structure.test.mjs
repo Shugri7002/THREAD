@@ -6,6 +6,9 @@ import { resolve, dirname } from 'node:path';
 const root = resolve(import.meta.dirname, '..');
 const rootFiles = await readdir(root);
 const sources = rootFiles.filter(name => /\.(html|css|js|mjs)$/.test(name));
+for (const name of await readdir(resolve(root, 'js'))) {
+  sources.push('js/' + name);
+}
 sources.push('netlify/functions/cloudflare-connections.mjs');
 
 test('remaining website sources use existing modules and no removed experiment scripts', async () => {
@@ -40,5 +43,45 @@ test('removed CSS belongs to no remaining HTML or dynamically created website co
   for (const name of sources.filter(name => /\.(html|js|mjs)$/.test(name))) {
     const source = await readFile(resolve(root, name), 'utf8');
     for (const className of unusedClasses) assert.ok(!source.includes(className), name + ': ' + className);
+  }
+});
+
+// Eén ingang per pagina voorkomt dat de oude en nieuwe code tegelijk starten.
+test('each interactive HTML page loads exactly one page module', async () => {
+  const pageScripts = {
+    'index.html': 'js/home.js', 'start.html': 'js/start.js', 'artists.html': 'js/start.js',
+    'intro.html': 'js/intro.js', 'topic.html': 'js/topic.js', 'reveal.html': 'js/reveal.js',
+    'connection.html': 'js/connection.js', 'pair.html': 'js/connection.js', 'route.html': 'js/route.js'
+  };
+  for (const [page, expectedScript] of Object.entries(pageScripts)) {
+    const html = await readFile(resolve(root, page), 'utf8');
+    const scripts = [...html.matchAll(/<script\b[^>]*>/g)];
+    assert.equal(scripts.length, 1, page);
+    assert.match(scripts[0][0], /type="module"/, page);
+    assert.ok(scripts[0][0].includes('src="' + expectedScript + '"'), page);
+  }
+});
+
+// De browser moet ieder lokaal bestand kunnen laden zonder cirkel in de imports.
+test('all JavaScript imports form a complete graph without circular dependencies', async () => {
+  const visiting = new Set();
+  const checked = new Set();
+  async function checkImports(filename) {
+    assert.equal(visiting.has(filename), false, 'Circular import: ' + filename);
+    if (checked.has(filename)) {
+      return;
+    }
+    visiting.add(filename);
+    const source = await readFile(filename, 'utf8');
+    for (const imported of source.matchAll(/\bfrom\s+['"](\.[^'"]+)['"]/g)) {
+      await checkImports(resolve(dirname(filename), imported[1]));
+    }
+    visiting.delete(filename);
+    checked.add(filename);
+  }
+  for (const name of sources) {
+    if (/\.(js|mjs)$/.test(name)) {
+      await checkImports(resolve(root, name));
+    }
   }
 });

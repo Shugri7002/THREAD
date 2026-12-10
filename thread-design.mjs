@@ -1162,42 +1162,84 @@ export const DESIGN = {
     }
   }
 };
+// Zoek een bekend onderwerp; dubbelzinnige titels vereisen de juiste categorie.
 export function designTopic(name, category) {
-  const key = topicKey(name);
-  const match = DESIGN.catalog.find(item => topicKey(item.name) === key);
-  if (!match) return null;
-  if (match.ambiguous && category !== match.category) return null;
-  return match;
-}
-export function designArtwork(name, category) {
-  const known = designTopic(name, category);
-  if (known) return known;
-  const key = topicKey(name);
-  if (DESIGN.catalog.some(item => item.ambiguous && topicKey(item.name) === key)) return null;
-  if (!category && key === topicKey('Boys Don’t Cry')) return null; // Film, lied en tijdschrift delen deze titel.
-  // Zoek eerst bij verwante werken, daarna bij artiesten. De categorie moet passen.
-  for (const item of [...DESIGN.related, ...DESIGN.artists]) {
-    if (topicKey(item.name) !== key) continue;
-    if (category && item.category !== category) continue;
-    return item;
+  const comparisonName = topicKey(name);
+  for (const subject of DESIGN.catalog) {
+    if (topicKey(subject.name) !== comparisonName) {
+      continue;
+    }
+    if (subject.ambiguous && category !== subject.category) {
+      return null;
+    }
+    return subject;
   }
   return null;
 }
+
+// Zoek eerst bij onderwerpen, daarna bij verwante werken en artiesten.
+export function designArtwork(name, category) {
+  const knownSubject = designTopic(name, category);
+  if (knownSubject !== null) {
+    return knownSubject;
+  }
+  const comparisonName = topicKey(name);
+  for (const subject of DESIGN.catalog) {
+    if (subject.ambiguous && topicKey(subject.name) === comparisonName) {
+      return null;
+    }
+  }
+  // Film, lied en tijdschrift kunnen dezelfde titel hebben.
+  if (!category && comparisonName === topicKey('Boys Don’t Cry')) {
+    return null;
+  }
+  const artworks = DESIGN.related.concat(DESIGN.artists);
+  for (const artwork of artworks) {
+    if (topicKey(artwork.name) !== comparisonName) {
+      continue;
+    }
+    if (category && artwork.category !== category) {
+      continue;
+    }
+    return artwork;
+  }
+  return null;
+}
+
 export function designPair(from, to) {
   const fromKey = topicKey(from);
   const toKey = topicKey(to);
-  return DESIGN.pairs.find(item => topicKey(item.from) === fromKey && topicKey(item.to) === toKey) || null;
+  for (const pair of DESIGN.pairs) {
+    if (topicKey(pair.from) === fromKey && topicKey(pair.to) === toKey) {
+      return pair;
+    }
+  }
+  return null;
 }
+
 export function designCategory(name, category) {
-  // designArtwork zoekt zelf al in de bekende onderwerpen; doe die stap niet dubbel.
-  return category || designArtwork(name, category)?.category || null;
+  if (category) {
+    return category;
+  }
+  const artwork = designArtwork(name, category);
+  if (artwork && artwork.category) {
+    return artwork.category;
+  }
+  return null;
 }
-export function designLabel(name, role, root) {
-  const key = topicKey(name);
-  for (const item of DESIGN.identities) {
-    if (item.role !== role) continue;
-    if (root && item.node !== root) continue;
-    if (topicKey(item.text) === key) return item.path;
+
+export function designLabel(name, role, designNode) {
+  const comparisonName = topicKey(name);
+  for (const label of DESIGN.identities) {
+    if (label.role !== role) {
+      continue;
+    }
+    if (designNode && label.node !== designNode) {
+      continue;
+    }
+    if (topicKey(label.text) === comparisonName) {
+      return label.path;
+    }
   }
   return null;
 }

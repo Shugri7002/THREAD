@@ -7,6 +7,9 @@ import { DESIGN } from '../thread-design.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const files = (await readdir(root)).filter(name => /\.(?:html|css|js|mjs)$/.test(name));
+for (const name of await readdir(resolve(root, 'js'))) {
+  files.push('js/' + name);
+}
 const text = Object.fromEntries(await Promise.all(files.map(async name => [name, await readFile(resolve(root, name), 'utf8')])));
 const assetPaths = new Set();
 function collect(value) {
@@ -84,7 +87,11 @@ test('production code has no temporary Figma URLs and preserves protected integr
   const provider = await readFile(resolve(root, 'netlify/functions/cloudflare-connections.mjs'), 'utf8');
   assert.match(provider, /@cf\/meta\/llama-3.3-70b-instruct-fp8-fast/);
   assert.match(provider, /process\.env\.CLOUDFLARE_API_TOKEN/);
-  assert.doesNotMatch(text['thread-flow.js'], /Bearer |CLOUDFLARE_API_TOKEN/);
+  for (const [name, source] of Object.entries(text)) {
+    if (/\.(js|mjs)$/.test(name)) {
+      assert.doesNotMatch(source, /Bearer |CLOUDFLARE_API_TOKEN/, name);
+    }
+  }
 });
 
 test('all active header logos are transparent; the replacement preserves the original Start logo vectors', async () => {

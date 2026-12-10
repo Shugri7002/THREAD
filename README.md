@@ -38,19 +38,20 @@ of framework nodig. De bestaande Netlify-koppeling is behouden.
 node --test tests/*.test.mjs
 ```
 
-De laatste controle: **86 offline tests geslaagd** en **16 JavaScript-bestanden
-syntax gecontroleerd**, inclusief drie gegenereerde Netlify-bestanden. Bij de
-eerdere lokale HTTP-controle zijn **387 publieke bestanden gecontroleerd**.
-Imports, HTML, assets en Figma-referenties zijn meegenomen. De lokale homepage
-is in Chrome geladen. De volledige browserroute en visuele controles op 360px en
-390px konden niet worden afgerond; zie het verslag in de codegids.
-Geen echte Cloudflare-aanvragen, commits, pushes of deployments gedaan.
+Na fase 2 slagen 88 offline tests. De tests voeren de paginascripts en hun
+imports uit en controleren onder andere opslag, navigatie, afbeeldingen,
+API-fouten, dubbele aanvragen en veranderingen in andere tabbladen.
+De browserhost was niet beschikbaar voor een nieuwe visuele vergelijking.
+Er zijn geen echte Cloudflare-aanvragen, commits, pushes of deployments gedaan.
 
 ## Bestanden vinden
 
 - Pagina's: `index.html`, `start.html`, `intro.html`, `topic.html`, `reveal.html`,
   `connection.html`, `route.html`.
-- Gedrag en gegevens: `thread-flow.js` en de vijf `thread-*.mjs`-modules.
+- Per pagina een script: `js/home.js`, `js/start.js`, `js/intro.js`, `js/topic.js`,
+  `js/reveal.js`, `js/connection.js` en `js/route.js`.
+- Gedeelde code: `js/helpers.mjs`, `js/storage.mjs`, `js/images.mjs`,
+  `js/cards.mjs`, `js/ai.mjs` en de zes `thread-*.mjs`-modules.
 - Vormgeving: `style.css`, daarna `thread-figma.css`, met afbeeldingen in `assets/`.
 - AI op de server: `netlify/functions/cloudflare-connections.mjs`.
 - Tests en ontwerpcontrole: `tests/`.

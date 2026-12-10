@@ -33,10 +33,14 @@ export function topicKey(value) {
 export function visitedTopics(state) {
   const visitedNames = [];
   for (const step of state.steps) {
-    if (!visitedNames.includes(step.topic)) visitedNames.push(step.topic);
+    if (visitedNames.includes(step.topic) === false) {
+      visitedNames.push(step.topic);
+    }
     const alternativeNames = step.aliases || [];
     for (const alternativeName of alternativeNames) {
-      if (!visitedNames.includes(alternativeName)) visitedNames.push(alternativeName);
+      if (visitedNames.includes(alternativeName) === false) {
+        visitedNames.push(alternativeName);
+      }
     }
   }
   return visitedNames;

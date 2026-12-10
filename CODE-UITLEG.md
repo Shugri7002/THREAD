@@ -1,5 +1,89 @@
 # THREAD — begrijp je eigen project
 
+## Huidige code na fase 2
+
+Begin bij de HTML-pagina die je wilt aanpassen. De scriptregel in de head
+verwijst rechtstreeks naar het bijbehorende JavaScript-bestand.
+Er is geen centrale lijst waarin je een nieuwe pagina moet aanmelden.
+
+| HTML | JavaScript | Belangrijkste taak |
+| --- | --- | --- |
+| index.html | js/home.js | Link naar je bestaande thread tonen |
+| start.html en artists.html | js/start.js | Zoeken, Surprise Me en de oudere artiestenknoppen |
+| intro.html | js/intro.js | Naam, afbeelding en introductie tonen |
+| topic.html | js/topic.js | Quick Read en eerder gevonden verbindingen tonen |
+| reveal.html | js/reveal.js | Ontdekknop, wachttijd en resultaten tonen |
+| connection.html en pair.html | js/connection.js | Gekozen verbinding bekijken en verdergaan |
+| route.html | js/route.js | Alle opgeslagen stappen tonen |
+| explore.html | Geen | Bewaarde statische pagina |
+
+### Gedeelde code
+
+| Bestand | Wanneer kijk je hier? |
+| --- | --- |
+| js/helpers.mjs | HTML ophalen, veilige tekst tonen, titels, kleuren en staplinks |
+| js/storage.mjs | Browseropslag lezen en schrijven, profielnamen en wachttijd bewaren |
+| js/images.mjs | Afbeelding laden, uitsnede toepassen en bronvermelding tonen |
+| js/cards.mjs | Eén verbindingskaart maken of de lijst met kaarten tonen |
+| js/ai.mjs | AI-aanvraag starten, controleren, annuleren en opslaan |
+| thread-state.mjs | De vorm en geldigheid van een thread en zijn stappen |
+| thread-topics.mjs | Namen en alternatieve namen vergelijken; dubbelen herkennen |
+| thread-content.mjs | Broninformatie en afbeeldingen hergebruiken, tekst voorbereiden |
+| thread-wikipedia.mjs | Wikipedia en Wikimedia opvragen en bronnen controleren |
+| thread-design.mjs | Bestaande ontwerpteksten, afbeeldingen en afmetingen opzoeken |
+| thread-editorial.mjs | Zinnen en korte onderwerp- en relatiezinnen controleren |
+| netlify/functions/cloudflare-connections.mjs | Geheime sleutel gebruiken en Cloudflare veilig aanroepen |
+
+De browsercode in js/ vraagt de Netlify-functie aan. Alleen de serverfunctie
+leest de geheime Cloudflare-instellingen. Verplaats die nooit naar een pagina.
+Afbeeldingen en Wikipedia-tekst worden hergebruikt via de bestaande caches.
+De persoonlijke thread blijft onder dezelfde sleutel threadState opgeslagen.
+
+### Zelf een pagina toevoegen
+
+Maak bijvoorbeeld about.html met een knop met id back-to-start.
+Koppel alleen dit script in de head:
+
+```html
+<script type="module" src="js/about.js"></script>
+```
+
+Maak daarna js/about.js:
+
+```javascript
+import { getElement } from './helpers.mjs';
+
+// Ga terug naar de startpagina
+function openStartPage() {
+  window.location.href = 'start.html';
+}
+
+const backButton = getElement('back-to-start');
+backButton.onclick = openStartPage;
+```
+
+De lokale preview ondersteunt nieuwe HTML-pagina's in de projectmap en
+JavaScript in js/ vanzelf. Je hoeft geen centrale router aan te passen.
+Een pagina die een thread nodig heeft kan readThread en prepareThreadPage
+gebruiken; gewone informatiepagina's hebben die functies niet nodig.
+
+### Wat blijft technisch?
+
+async/await wacht op bronnen. try/catch verwerkt fouten. AbortController stopt
+te lange of verouderde aanvragen. Reguliere expressies controleren tekst en
+URL's. De objectkopie met ... behoudt ook bestaande extra opgeslagen velden.
+Deze onderdelen blijven staan om functionaliteit en veiligheid te behouden.
+
+Testen: node --test tests/*.test.mjs. Lokaal oefenen:
+node tests/preview-thread.mjs --offline-fixtures.
+
+## Historische uitleg van vóór fase 2
+
+Onderstaande uitleg en controleverslagen zijn bewaard als projectgeschiedenis.
+Verwijzingen naar thread-flow.js horen bij de vroegere structuur. Gebruik voor
+de huidige bestanden en functies het overzicht hierboven.
+
+
 Deze gids hoort bij de code na de cleanup van 8 december 2026.
 Je hoeft niet alles tegelijk te leren. Volg eerst één knop door de code.
 

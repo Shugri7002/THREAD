@@ -16,25 +16,41 @@ export function editorialSentences(value) {
   const sentences = [];
   for (const part of parts) {
     const sentence = part.replaceAll('\uE000', '.').trim();
-    if (sentence) sentences.push(sentence);
+    if (sentence) {
+      sentences.push(sentence);
+    }
   }
   return sentences;
 }
 
 export function validOneLiner(value) {
-  if (typeof value !== 'string' || value.length > 280) return false;
-  if (/[\u0000-\u001f\u007f<>]/.test(value)) return false;
+  if (typeof value !== 'string' || value.length > 280) {
+    return false;
+  }
+  if (/[\u0000-\u001f\u007f<>]/.test(value)) {
+    return false;
+  }
   const text = value.trim().replace(/\s+/g, ' ');
   const words = text.split(/\s+/).length;
-  if (words < 8 || words > 24) return false;
-  if (!/[.!?][”’'"]?$/.test(text)) return false;
-  if (/explore this|discover this|follow this connection|cultural topic|collaborated .*numerous|influenced .*visual style/i.test(text)) return false;
+  if (words < 8 || words > 24) {
+    return false;
+  }
+  if (/[.!?][”’'"]?$/.test(text) === false) {
+    return false;
+  }
+  if (/explore this|discover this|follow this connection|cultural topic|collaborated .*numerous|influenced .*visual style/i.test(text)) {
+    return false;
+  }
   const genericBiography = /\b(?:is|was) an? (?:[\p{L}-]+ ){0,4}(?:artist|author|writer|musician|photographer|designer|director|filmmaker|composer|rapper|singer|songwriter)\.$/iu.test(text);
-  if (genericBiography) return false;
+  if (genericBiography) {
+    return false;
+  }
   return editorialSentences(text).length === 1;
 }
 export function editorialLine(value) {
-  if (!validOneLiner(value)) return null;
+  if (validOneLiner(value) === false) {
+    return null;
+  }
   return value.trim().replace(/\s+/g, ' ');
 }
 // Vaste redactionele zinnen uit de projectbrief, zonder nieuwe feiten toe te voegen.
@@ -47,27 +63,34 @@ const TOPIC_LINES = {
 export function curatedTopicLine(topic) {
   const key = topicKey(topic);
   for (const name of Object.keys(TOPIC_LINES)) {
-    if (topicKey(name) === key) return TOPIC_LINES[name];
+    if (topicKey(name) === key) {
+      return TOPIC_LINES[name];
+    }
   }
   return null;
 }
 export function relationshipLine(explanation, generated, fromTopic, toTopic) {
   const text = String(explanation || '').replace(/\s+/g, ' ').trim();
   const generatedLine = editorialLine(generated);
-  if (generatedLine) return generatedLine;
+  if (generatedLine) {
+    return generatedLine;
+  }
   const pair = [topicKey(fromTopic), topicKey(toTopic)];
   // Maak een ontkende relatie niet alsnog positief met de vaste redactionele zin.
   const hasNegation = /\b(?:not|never|no|without|refused|declined|cannot)\b|n['’]t\b/i.test(text);
-  if (pair.includes(topicKey('Tim Burton')) && pair.includes(topicKey('Danny Elfman'))
-    && /elfman/i.test(text) && /burton/i.test(text) && /scor|compos|music/i.test(text)
-    && /batman|edward scissorhands|beetlejuice|pee-wee|sleepy hollow/i.test(text)
-    && !hasNegation) {
+  const knownPair = pair.includes(topicKey('Tim Burton')) && pair.includes(topicKey('Danny Elfman'));
+  const namesBothPeople = /elfman/i.test(text) && /burton/i.test(text);
+  const describesMusic = /scor|compos|music/i.test(text);
+  const namesKnownFilm = /batman|edward scissorhands|beetlejuice|pee-wee|sleepy hollow/i.test(text);
+  if (knownPair && namesBothPeople && describesMusic && namesKnownFilm && hasNegation === false) {
     return 'Danny Elfman gives Tim Burton’s strange worlds a musical heartbeat.';
   }
   const sentences = editorialSentences(text);
   for (const sentence of sentences) {
     const line = editorialLine(sentence);
-    if (line) return line;
+    if (line) {
+      return line;
+    }
   }
   return null;
 }
