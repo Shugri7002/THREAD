@@ -1,61 +1,75 @@
-# THREAD
+﻿# THREAD
 
-THREAD is een cultureel ontdekplatform voor Interactive Media. Begin met een
-muzikant, film, boek, kunstenaar, fotograaf of modeontwerper en ontdek nieuwe
-onderwerpen via culturele verbindingen.
+Een cultureel ontdekplatform met gewone HTML, CSS en JavaScript.
 
-**Begin met [CODE-UITLEG.md](CODE-UITLEG.md).** Daar staan alle belangrijke
-bestanden, de website- en AI-flow, echte codevoorbeelden, een vijfminutenpresentatie,
-twintig docentvragen en het cleanupverslag van 8 december 2026.
+Lees [CODE-UITLEG.md](CODE-UITLEG.md) om bestanden te vinden, pagina's aan te
+passen en Cloudflare en Wikipedia te begrijpen. Het
+[eindverslag](HERSTRUCTURERING.md) bevat wijzigingen, aantallen en controles.
 
 ## Lokaal oefenen
 
-Gebruik Node.js 22 of nieuwer, vanuit deze projectmap:
+Gebruik Node.js 22 of nieuwer vanuit deze map:
 
 ```sh
 node tests/preview-thread.mjs --offline-fixtures
 ```
 
-Open `http://127.0.0.1:5199`. De verbindingen zijn duidelijk benoemde
-testvoorbeelden. De preview leest geen sleutels en belt geen AI aan. Onbekende
-onderwerpen kunnen wel openbare Wikipedia- en Wikimedia-aanvragen doen.
-Stop de server met `Ctrl+C`.
+Open `http://127.0.0.1:5199`. Verbindingen zijn herkenbare oefengegevens;
+Wikipedia en Wikimedia kunnen wel worden aangeroepen. Stop met `Ctrl+C`.
 
-Voor de echte serverfunctie, met een bestaande Netlify CLI-installatie en de
-bestaande projectkoppeling:
+Voor echte Cloudflare-verbindingen, met de bestaande Netlify CLI en koppeling:
 
 ```sh
 netlify dev --dir . --functions netlify/functions --port 8888 --no-open
 ```
 
-De server gebruikt `CLOUDFLARE_API_TOKEN` en `CLOUDFLARE_ACCOUNT_ID` uit de
-beveiligde omgeving. Zet deze nooit in browsercode of Git. Er is geen buildstap
-of framework nodig. De bestaande Netlify-koppeling is behouden.
+Open daarvoor `http://localhost:8888`. De oefenserver op poort 5199 voert de
+echte Netlify-functie niet uit. Open de HTML-pagina's via de server, zodat
+module-imports en aanvragen werken.
 
-## Controleren
+De serveromgeving moet `CLOUDFLARE_API_TOKEN` en `CLOUDFLARE_ACCOUNT_ID` bevatten.
+Sleutels horen nooit in browsercode of Git. Er is geen framework of buildstap.
+
+## Tests
 
 ```sh
 node --test tests/*.test.mjs
 ```
 
-Na fase 2 slagen 88 offline tests. De tests voeren de paginascripts en hun
-imports uit en controleren onder andere opslag, navigatie, afbeeldingen,
-API-fouten, dubbele aanvragen en veranderingen in andere tabbladen.
-De browserhost was niet beschikbaar voor een nieuwe visuele vergelijking.
-Er zijn geen echte Cloudflare-aanvragen, commits, pushes of deployments gedaan.
+Na de herstructurering slagen 89 tests. Er worden geen echte Cloudflare-aanvragen
+gedaan. Volledige visuele browservergelijking is nog niet afgerond; zie het verslag.
 
-## Bestanden vinden
+## Definitieve structuur
 
-- Pagina's: `index.html`, `start.html`, `intro.html`, `topic.html`, `reveal.html`,
-  `connection.html`, `route.html`.
-- Per pagina een script: `js/home.js`, `js/start.js`, `js/intro.js`, `js/topic.js`,
-  `js/reveal.js`, `js/connection.js` en `js/route.js`.
-- Gedeelde code: `js/helpers.mjs`, `js/storage.mjs`, `js/images.mjs`,
-  `js/cards.mjs`, `js/ai.mjs` en de zes `thread-*.mjs`-modules.
-- Vormgeving: `style.css`, daarna `thread-figma.css`, met afbeeldingen in `assets/`.
-- AI op de server: `netlify/functions/cloudflare-connections.mjs`.
-- Tests en ontwerpcontrole: `tests/`.
-- Bewaarde oudere ontwerpen: `artists.html`, `pair.html`, `explore.html`.
+```text
+THREAD/
+  index.html, start.html, intro.html, topic.html
+  reveal.html, connection.html, route.html
+  artists.html, pair.html, explore.html
+  css/
+    base.css                    Basis en gedeelde onderdelen
+    pages.css                   Paginaopmaak en categoriekleuren
+  js/
+    home.js, start.js, intro.js, topic.js
+    reveal.js, connection.js, route.js
+    helpers.mjs, storage.mjs, images.mjs, cards.mjs, ai.mjs
+    state.mjs, topics.mjs, content.mjs
+    wikipedia.mjs, design.mjs, editorial.mjs
+  assets/                       Afbeeldingen, lettertype en licentie
+    figma/                      Bestaande ontwerpexports
+  netlify/functions/
+    cloudflare-connections.mjs  Beveiligde serverfunctie
+  tests/                        Tests, oefenserver en ontwerpvergelijkingen
+  README.md                     Snel starten
+  CODE-UITLEG.md                 Handleiding per bestand en taak
+  HERSTRUCTURERING.md            Verslag van de herstructurering
+```
 
-De oudere schermen horen niet bij de actieve startroute. Ze blijven beschikbaar
-voor bestaande links, werkende compatibiliteit en ontwerpvergelijking.
+Begin voor tekstwijzigingen bij de HTML-pagina. Zoek voor vormgeving de class
+in `css/base.css` of `css/pages.css`. Het paginascript staat in de head van de
+HTML. De zes gedeelde modules die eerder `thread-*.mjs` heetten, staan nu met
+kortere namen in `js/`; er staan geen losse website-MJS-bestanden meer in de hoofdmap.
+
+Bestaande threads blijven onder `threadState` in de browser opgeslagen.
+De oudere pagina's `artists.html`, `pair.html` en `explore.html` blijven beschikbaar.
+De gegenereerde bestanden in `.netlify/` worden niet handmatig aangepast.

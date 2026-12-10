@@ -1,8 +1,8 @@
-import { STATE_KEY, stepUrl, continueThread } from '../thread-state.mjs';
-import { designTopic, designArtwork, designPair, designCategory, designLabel } from '../thread-design.mjs';
-import { getTopicProfile } from '../thread-content.mjs';
-import { visitedTopics, topicKey } from '../thread-topics.mjs';
-import { relationshipLine } from '../thread-editorial.mjs';
+import { STATE_KEY, stepUrl, continueThread } from './state.mjs';
+import { designTopic, designArtwork, designPair, designCategory, designLabel } from './design.mjs';
+import { getTopicProfile } from './content.mjs';
+import { visitedTopics, topicKey } from './topics.mjs';
+import { relationshipLine } from './editorial.mjs';
 import { getElement, setText, setImage, showHeading, setTheme, showError, showMissing, readChoice, connectionUrl, prepareThreadPage, AI_NOTICE } from './helpers.mjs';
 import { readThread, saveThread } from './storage.mjs';
 import { beginImageRender, renderTopicImage } from './images.mjs';

@@ -1,31 +1,36 @@
 <!doctype html>
 <html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="referrer" content="no-referrer">
-    <title>THREAD — Follow your thread</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="thread-figma.css">
-    <script type="module" src="js/home.js"></script>
-</head>
-<body class="figma-body flow-body " data-thread-page="home">
-<a class="flow-skip" href="#main-content">Skip to content</a>
-<div class="page flow-page figma-page">
-
-    <main id="main-content">
-        <section class="figma-home" data-figma-node="2316:3888" aria-label="Follow your thread">
-            <img src="assets/figma/home-artwork.svg"
-                 alt="A sculptural THREAD ribbon weaving through music, books, film, art, photography and fashion."
-                 class="home-artwork" width="390" height="844">
-            <h1 class="flow-visually-hidden">Follow your thread</h1>
-            <a class="home-cta" href="start.html" aria-label="Start Your Thread"><img
-                    src="assets/figma/homeStart-2316-3888.svg" alt="START"></a>
-        </section>
-        <nav class="home-resume" aria-label="Saved thread"><a id="resume-thread" class="flow-text-link"
-                                                              href="intro.html" hidden>Resume Thread</a></nav>
-    </main>
-</div>
-<noscript><p class="flow-status">Enable JavaScript to start and save a thread.</p></noscript>
-</body>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="referrer" content="no-referrer">
+        <title>THREAD — Follow your thread</title>
+        <link rel="stylesheet" href="css/base.css">
+        <link rel="stylesheet" href="css/pages.css">
+        <script type="module" src="js/home.js"></script>
+    </head>
+    <body class="site-body" data-thread-page="home">
+        <a class="flow-skip" href="#main-content">Skip to content</a>
+        <main id="main-content" class="site-page">
+            <section class="home-hero" data-figma-node="2316:3888" aria-label="Follow your thread">
+                <img
+                    src="assets/figma/home-artwork.svg"
+                    alt="A sculptural THREAD ribbon weaving through music, books, film, art, photography and fashion."
+                    class="home-artwork"
+                    width="390"
+                    height="844">
+                <h1 class="flow-visually-hidden">Follow your thread</h1>
+                <a class="home-cta" href="start.html" aria-label="Start Your Thread">
+                    <img src="assets/figma/homeStart-2316-3888.svg" alt="START">
+                </a>
+            </section>
+            <nav class="home-resume" aria-label="Saved thread">
+                <a id="resume-thread" class="flow-text-link" href="intro.html" hidden>
+                    Resume Thread</a>
+            </nav>
+        </main>
+        <noscript>
+            <p class="flow-status">Enable JavaScript to start and save a thread.</p>
+        </noscript>
+    </body>
 </html>

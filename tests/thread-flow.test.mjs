@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
-import * as core from '../thread-state.mjs';
-import * as design from '../thread-design.mjs';
-import * as topics from '../thread-topics.mjs';
-import * as content from '../thread-content.mjs';
-import { relationshipLine } from '../thread-editorial.mjs';
+import * as core from '../js/state.mjs';
+import * as design from '../js/design.mjs';
+import * as topics from '../js/topics.mjs';
+import * as content from '../js/content.mjs';
+import { relationshipLine } from '../js/editorial.mjs';
 
 const fixture = {
   topicName: 'Offline example', category: 'Photography', explanation: 'Offline fixture; not a cultural claim.',
@@ -136,10 +136,10 @@ async function mount(page, storage, { search = '', htmlFile, profile = null, pro
   }
   delete context.relationshipLine;
   const replacements = [
-    [new URL('../thread-state.mjs', import.meta.url).href, core],
-    [new URL('../thread-design.mjs', import.meta.url).href, design],
-    [new URL('../thread-topics.mjs', import.meta.url).href, topics],
-    [new URL('../thread-content.mjs', import.meta.url).href, contentReplacements]
+    [new URL('../js/state.mjs', import.meta.url).href, core],
+    [new URL('../js/design.mjs', import.meta.url).href, design],
+    [new URL('../js/topics.mjs', import.meta.url).href, topics],
+    [new URL('../js/content.mjs', import.meta.url).href, contentReplacements]
   ];
   const pageScript = await loadPageScript(new URL('../' + scriptPath, import.meta.url), context, replacements);
   return { elements, location, events, timers, advance: (ms) => { now += ms; },
@@ -511,11 +511,11 @@ test('all six Figma pair and explanation variants preserve generated data and co
     const to = design.DESIGN.catalog.find(item => item.name === profile.to);
     const selected = { ...fixture, topicName: to.name, category: to.category,
       explanation: 'Current generated explanation, not hardcoded Figma relationship text.' };
-    const state = core.newThread(from.name, 'figma-pair');
+    const state = core.newThread(from.name, 'pair-layout');
     state.steps[0].category = from.category;
     state.steps[0].results = [selected];
     storage.setItem(core.STATE_KEY, JSON.stringify(state));
-    const search = '?thread=figma-pair&step=0&choice=0';
+    const search = '?thread=pair-layout&step=0&choice=0';
     const pair = await mount('pair', storage, { search });
     assert.equal(pair.elements['from-photo'].src, from.photo);
     assert.equal(pair.elements['to-photo'].src, to.photo);
@@ -582,8 +582,8 @@ test('Sprint 3 active navigation has one Start page and no category or artist pi
   const active = ['index.html', 'start.html', 'intro.html', 'topic.html', 'reveal.html', 'route.html'];
   for (const file of active) {
     const html = await readFile(new URL('../' + file, import.meta.url), 'utf8');
-    assert.match(html, /href="thread-figma.css"/);
-    assert.match(html, /href="style.css"/);
+    assert.match(html, /href="css\/pages.css"/);
+    assert.match(html, /href="css\/base.css"/);
     for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
       assert.doesNotMatch(href, /^(?:artists|explore|categories|pair|connection)\.html|[?&]category=/, file);
     }
@@ -720,9 +720,9 @@ test('new subject images load, credit their source, and restore the composed fal
 });
 
 test('Start, Route and dynamic image composition retain local Figma artwork without debug text', async () => {
-  const css = await readFile(new URL('../thread-figma.css', import.meta.url), 'utf8');
-  assert.match(css, /\.figma-route-body \.figma-page\.page\.flow-page\s*\{[^}]*cloud-background\.png/);
-  assert.match(css, /\.figma-intro-body \.figma-page\.page\.flow-page\s*\{[^}]*var\(--intro-bg\)/);
+  const css = await readFile(new URL('../css/pages.css', import.meta.url), 'utf8');
+  assert.match(css, /\.route-body \.site-page\s*\{[^}]*cloud-background\.png/);
+  assert.match(css, /\.intro-body \.site-page\s*\{[^}]*var\(--intro-bg\)/);
   for (const asset of ['route-thread.svg', 'route-step-one-grain.svg', 'route-step-two-grain.svg', 'route-step-three-grain.svg', 'route-button-grain.svg']) assert.ok(css.includes(asset), asset);
   for (const file of ['intro.html', 'topic.html', 'connection.html', 'pair.html']) {
     const html = await readFile(new URL('../' + file, import.meta.url), 'utf8');
@@ -732,17 +732,17 @@ test('Start, Route and dynamic image composition retain local Figma artwork with
 
 test('Start is white with a logo-only header and keeps the existing colored search controls', async () => {
   const html = await readFile(new URL('../start.html', import.meta.url), 'utf8');
-  const css = await readFile(new URL('../thread-figma.css', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../css/pages.css', import.meta.url), 'utf8');
   const header = html.match(/<header\b[\s\S]*?<\/header>/)[0];
   assert.match(header, /id="thread-logo"/);
-  assert.doesNotMatch(header, /figma-nav-arrow|page-back|header-arrow/);
-  const rule = css.match(/\.figma-start \.figma-page\.page\.flow-page\s*\{([^}]+)\}/)[1];
+  assert.doesNotMatch(header, /back-button|page-back|header-arrow/);
+  const rule = css.match(/\.start-page \.site-page\s*\{([^}]+)\}/)[1];
   assert.match(rule, /background:\s*#FFFFFF/);
   assert.doesNotMatch(rule, /url\(/);
-  assert.match(css, /\.figma-start form\s*\{[^}]*background:\s*#4200F6/);
-  assert.match(css, /\.figma-start form \.flow-button\[type="submit"\]\s*\{[^}]*#F238A7/);
+  assert.match(css, /\.start-page form\s*\{[^}]*background:\s*#4200F6/);
+  assert.match(css, /\.start-page form \.flow-button\[type="submit"\]\s*\{[^}]*#F238A7/);
   assert.match(css, /\.start-search \.flow-button-secondary\s*\{[^}]*background:\s*var\(--accent\)/);
-  assert.match(css, /\.figma-route-body \.figma-page\.page\.flow-page\s*\{[^}]*cloud-background\.png/);
+  assert.match(css, /\.route-body \.site-page\s*\{[^}]*cloud-background\.png/);
 });
 
 test('Ursula and other sourced subjects use the Frank Ocean Quick Read structure and one cached image across screens', async () => {
@@ -828,7 +828,7 @@ test('Tim Burton connection cards load asynchronously and reuse the exact credit
     assert.equal(selected.elements['to-fallback'].hidden, true);
     assert.equal(selected.elements['takeaway-text'].textContent, relationshipLine(explanations[at], null, 'Tim Burton', connection.topicName) || '');
   }
-  const reloadedContent = await import('../thread-content.mjs?image-cache-reload');
+  const reloadedContent = await import('../js/content.mjs?image-cache-reload');
   for (const [name, category] of subjects) {
     const reused = reloadedContent.topicImage(name.toUpperCase(), category, { storage });
     assert.equal(reused.url, profiles[name].image.url, 'new page module restores the persistent image cache');
@@ -858,10 +858,10 @@ test('all category actions include original visible arrow assets within the full
     action.listeners.click();
     assert.match(page.location.href, /connection.html.*choice=0$/);
   }
-  const css = await readFile(new URL('../thread-figma.css', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../css/pages.css', import.meta.url), 'utf8');
   assert.match(css, /\.flow-continue::after\s*\{\s*content:\s*none;\s*display:\s*none/);
-  assert.match(css, /\.flow-card-arrow > img\s*\{[^}]*width: 16px; height: 16px;[^}]*filter: none; opacity: 1/);
-  assert.match(css, /\[data-category="Fashion"\] \.flow-card-arrow > img\s*\{ transform: rotate\(180deg\)/);
+  assert.match(css, /\.flow-card-arrow > img\s*\{[^}]*width: 16px;\s+height: 16px;[^}]*filter: none;\s+opacity: 1/);
+  assert.match(css, /\[data-category="Fashion"\] \.flow-card-arrow > img\s*\{\s+transform: rotate\(180deg\)/);
 });
 
 test('intro removes the standalone Quick Read label and reserved footer space but keeps the Next arrow', async () => {
@@ -869,8 +869,8 @@ test('intro removes the standalone Quick Read label and reserved footer space bu
   assert.doesNotMatch(html, />\s*Quick Read\s*<|id="skip-intro"/);
   assert.match(html, /id="intro-next"[^>]*href="topic.html"/);
   assert.match(html, /id="intro-progress"/);
-  const css = await readFile(new URL('../thread-figma.css', import.meta.url), 'utf8');
-  const introRule = css.match(/\.figma-intro\s*\{([^}]+)\}/)[1];
+  const css = await readFile(new URL('../css/pages.css', import.meta.url), 'utf8');
+  const introRule = css.match(/\.intro-layout\s*\{([^}]+)\}/)[1];
   assert.doesNotMatch(introRule, /min-height|space-between/);
   const storage = store();
   storage.setItem(core.STATE_KEY, JSON.stringify(core.newThread('Frank Ocean', 'intro-arrow')));
@@ -957,7 +957,7 @@ test('narrow layouts keep long names and editorial lines wrap-safe without stret
   const page = await mount('topic', storage);
   assert.equal(page.elements['current-topic'].textContent, name);
   assert.equal(page.elements['article-takeaway-copy'].textContent, state.steps[0].oneLiner);
-  const css = await readFile(new URL('../thread-figma.css', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../css/pages.css', import.meta.url), 'utf8');
   assert.doesNotMatch(css, /object-fit:\s*fill/);
   assert.match(css, /\.takeaway p\s*\{[^}]*white-space: normal;[^}]*overflow-wrap: anywhere/);
   assert.match(css, /\.takeaway\s*\{[^}]*height: auto;[^}]*overflow: visible/);

@@ -1,71 +1,132 @@
 <!doctype html>
 <html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="referrer" content="no-referrer">
-    <title>THREAD — Quick Read</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="thread-figma.css">
-    <script type="module" src="js/topic.js"></script>
-</head>
-<body class="figma-body flow-body " data-thread-page="topic">
-<a class="flow-skip" href="#main-content">Skip to content</a>
-<div class="page flow-page figma-page">
-    <header class="figma-header "><a href="index.html" aria-label="THREAD home"><img src="assets/quick-logo.svg"
-                                                                                     alt="THREAD" id="thread-logo"
-                                                                                     width="85" height="30"></a><a
-            id="topic-back" class="figma-nav-arrow" href="intro.html" aria-label="Back"><img
-            src="assets/intro-back-arrow.svg" alt="" id="header-arrow" width="16" height="16"></a></header>
-    <main id="main-content">
-        <section id="missing-thread" class="flow-section" hidden>
-            <h1 class="flow-title">Find your next thread.</h1>
-            <p>This step or connection is no longer saved in this browser.</p>
-            <a class="flow-button" href="start.html">Start Your Thread</a><a class="flow-text-link" href="route.html">View
-            your thread</a><a class="flow-text-link" href="index.html">Back to Home</a>
-        </section>
-        <div id="flow-content">
-            <section id="topic-page" class="topic-page figma-read">
-                <div class="topic-heading"><p id="topic-category" class="pill"></p>
-                    <h1 class="topic-title"><span id="current-topic"></span><img id="topic-title-art" alt="" hidden>
-                    </h1></div>
-                <div id="topic-artwork" class="topic-image subject-media" hidden><img id="topic-photo" alt=""></div>
-                <div id="topic-fallback" class="topic-fallback cultural-fallback" role="img"
-                     aria-label="Abstract THREAD ribbon artwork"><img src="assets/reveal-thread.svg" alt=""></div>
-                <div id="image-credit" hidden></div>
-                <p id="topic-intro-copy" class="topic-copy"></p>
-                <div class="tabs" role="group" aria-label="Content options"><span class="active-tab"
-                                                                                  aria-current="page">Quick Read</span><span
-                        aria-disabled="true" title="No audio is available for this topic">Listen</span><span
-                        aria-disabled="true" title="No Deep Dive is available for this topic">Deep Dive</span></div>
-                <article class="quick-article" aria-label="Quick Read">
-                    <div class="read-row"><span>QUICK READ</span><span id="read-time"></span></div>
-                    <img class="article-divider" src="assets/quick-divider.svg" alt="" width="350" height="1">
-                    <h2 id="article-lead" class="article-title"></h2>
-                    <p id="article-one"></p>
-                    <p id="article-two"></p>
-                    <p id="article-three" hidden></p>
-                    <p id="article-source" class="editorial-source" hidden></p>
-                    <section id="article-takeaway" class="takeaway" hidden><h2 class="label">IN ONE LINE</h2>
-                        <p id="article-takeaway-copy"></p></section>
-                </article>
-            </section>
-            <section class="connection-list figma-choices">
-                <div><h2 class="section-title"><img src="assets/figma/nextHeading-2328-6122.svg" alt="Where to next?">
-                </h2>
-                    <p class="section-copy">Choose one connection to continue your thread</p></div>
-                <a id="discover-link" class="flow-button" href="reveal.html">Discover connections</a>
-                <div id="ai-results" class="connection-cards" role="region" aria-label="Saved AI-generated connections"
-                     aria-live="polite"></div>
-                <p id="flow-error" class="flow-error" role="alert" hidden></p>
-                <img class="route-progress" src="assets/quick-route.svg" alt="" width="350" height="6">
-                <nav class="figma-utility" aria-label="Thread actions"><a id="route-link" href="route.html">View your
-                    thread</a><a href="start.html">Start with a new topic</a></nav>
-                <p id="unverified-notice" class="flow-note"></p>
-            </section>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="referrer" content="no-referrer">
+        <title>THREAD — Quick Read</title>
+        <link rel="stylesheet" href="css/base.css">
+        <link rel="stylesheet" href="css/pages.css">
+        <script type="module" src="js/topic.js"></script>
+    </head>
+    <body class="site-body" data-thread-page="topic">
+        <a class="flow-skip" href="#main-content">Skip to content</a>
+        <div class="site-page">
+            <header class="site-header">
+                <a href="index.html" aria-label="THREAD home">
+                    <img
+                        src="assets/quick-logo.svg"
+                        alt="THREAD"
+                        id="thread-logo"
+                        width="85"
+                        height="30">
+                </a>
+                <a id="topic-back" class="back-button" href="intro.html" aria-label="Back">
+                    <img
+                        src="assets/intro-back-arrow.svg"
+                        alt=""
+                        id="header-arrow"
+                        width="16"
+                        height="16">
+                </a>
+            </header>
+            <main id="main-content">
+                <section id="missing-thread" class="flow-section" hidden>
+                    <h1 class="flow-title">Find your next thread.</h1>
+                    <p>This step or connection is no longer saved in this browser.</p>
+                    <a class="flow-button" href="start.html">Start Your Thread</a>
+                    <a class="flow-text-link" href="route.html">View your thread</a>
+                    <a class="flow-text-link" href="index.html">Back to Home</a>
+                </section>
+                <div id="flow-content">
+                    <section id="topic-page" class="quick-read">
+                        <header class="topic-heading">
+                            <p id="topic-category" class="pill"></p>
+                            <h1 class="topic-title">
+                                <span id="current-topic"></span>
+                                <img id="topic-title-art" alt="" hidden>
+                            </h1>
+                        </header>
+                        <div id="topic-artwork" class="topic-image subject-media" hidden>
+                            <img id="topic-photo" alt="">
+                        </div>
+                        <div
+                            id="topic-fallback"
+                            class="topic-fallback cultural-fallback"
+                            role="img"
+                            aria-label="Abstract THREAD ribbon artwork">
+                            <img src="assets/reveal-thread.svg" alt="">
+                        </div>
+                        <div id="image-credit" hidden></div>
+                        <p id="topic-intro-copy" class="topic-copy"></p>
+                        <div class="tabs" role="group" aria-label="Content options">
+                            <span class="active-tab" aria-current="page">Quick Read</span>
+                            <span aria-disabled="true" title="No audio is available for this topic">
+                                Listen</span>
+                            <span
+                                aria-disabled="true"
+                                title="No Deep Dive is available for this topic">
+                                Deep Dive</span>
+                        </div>
+                        <article class="quick-article" aria-label="Quick Read">
+                            <div class="read-row">
+                                <span>QUICK READ</span>
+                                <span id="read-time"></span>
+                            </div>
+                            <img
+                                class="article-divider"
+                                src="assets/quick-divider.svg"
+                                alt=""
+                                width="350"
+                                height="1">
+                            <h2 id="article-lead" class="article-title"></h2>
+                            <p id="article-one"></p>
+                            <p id="article-two"></p>
+                            <p id="article-three" hidden></p>
+                            <p id="article-source" class="editorial-source" hidden></p>
+                            <section id="article-takeaway" class="takeaway" hidden>
+                                <h2 class="label">IN ONE LINE</h2>
+                                <p id="article-takeaway-copy"></p>
+                            </section>
+                        </article>
+                    </section>
+                    <section class="connection-options">
+                        <header class="connection-heading-group">
+                            <h2 class="section-title">
+                                <img
+                                    src="assets/figma/nextHeading-2328-6122.svg"
+                                    alt="Where to next?">
+                            </h2>
+                            <p class="section-copy">
+                                Choose one connection to continue your thread</p>
+                        </header>
+                        <a id="discover-link" class="flow-button" href="reveal.html">
+                            Discover connections</a>
+                        <div
+                            id="ai-results"
+                            class="connection-cards"
+                            role="region"
+                            aria-label="Saved AI-generated connections"
+                            aria-live="polite">
+                        </div>
+                        <p id="flow-error" class="flow-error" role="alert" hidden></p>
+                        <img
+                            class="route-progress"
+                            src="assets/quick-route.svg"
+                            alt=""
+                            width="350"
+                            height="6">
+                        <nav class="thread-links" aria-label="Thread actions">
+                            <a id="route-link" href="route.html">View your thread</a>
+                            <a href="start.html">Start with a new topic</a>
+                        </nav>
+                        <p id="unverified-notice" class="flow-note"></p>
+                    </section>
+                </div>
+            </main>
         </div>
-    </main>
-</div>
-<noscript><p class="flow-status">Enable JavaScript to start and save a thread.</p></noscript>
-</body>
+        <noscript>
+            <p class="flow-status">Enable JavaScript to start and save a thread.</p>
+        </noscript>
+    </body>
 </html>

@@ -1,4 +1,4 @@
-import { STATE_KEY, stepUrl } from '../thread-state.mjs';
+import { STATE_KEY, stepUrl } from './state.mjs';
 import { getElement } from './helpers.mjs';
 import { readThread } from './storage.mjs';
 

@@ -1,6 +1,6 @@
-import { DESIGN, designArtwork } from '../thread-design.mjs';
-import { filterConnections, visitedTopics } from '../thread-topics.mjs';
-import { CONNECTION_ARROWS } from '../thread-content.mjs';
+import { DESIGN, designArtwork } from './design.mjs';
+import { filterConnections, visitedTopics } from './topics.mjs';
+import { CONNECTION_ARROWS } from './content.mjs';
 import { getElement, createElement, createLink, connectionUrl } from './helpers.mjs';
 import { renderTopicImage } from './images.mjs';
 
@@ -27,7 +27,7 @@ export function showResults(thread, index) {
 // Maak één kaart met veilige tekst, bronlink, knop en afbeelding.
 function createConnectionCard(thread, index, connection, savedConnections) {
   const subject = designArtwork(connection.topicName, connection.category);
-  const card = createElement('article', '', 'card flow-card');
+  const card = createElement('article', '', 'flow-card');
   card.setAttribute('data-category', connection.category);
   if (subject) {
     card.setAttribute('data-subject', subject.name.toLowerCase().replaceAll(' ', '-'));

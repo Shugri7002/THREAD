@@ -1,6 +1,6 @@
-import { validResults } from '../thread-state.mjs';
-import { filterConnections, visitedTopics } from '../thread-topics.mjs';
-import { topicEvidence } from '../thread-content.mjs';
+import { validResults } from './state.mjs';
+import { filterConnections, visitedTopics } from './topics.mjs';
+import { topicEvidence } from './content.mjs';
 import { storage, readThread, saveThread, nextRequestAt, setCooldown } from './storage.mjs';
 
 let activeRequest = null;

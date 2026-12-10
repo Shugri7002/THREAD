@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir, stat } from 'node:fs/promises';
-import { resolve, extname } from 'node:path';
+import { resolve, extname, dirname, relative } from 'node:path';
 
-import { DESIGN } from '../thread-design.mjs';
+import { DESIGN } from '../js/design.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const files = (await readdir(root)).filter(name => /\.(?:html|css|js|mjs)$/.test(name));
+for (const name of await readdir(resolve(root, 'css'))) {
+  files.push('css/' + name);
+}
 for (const name of await readdir(resolve(root, 'js'))) {
   files.push('js/' + name);
 }
@@ -18,8 +21,17 @@ function collect(value) {
   else if (value && typeof value === 'object') Object.values(value).forEach(collect);
 }
 collect(DESIGN);
-for (const source of Object.values(text)) {
+for (const [file, source] of Object.entries(text)) {
   for (const match of source.matchAll(/['"](assets\/[^'"\s]+\.(?:svg|png|webp|jpg|jpeg|ttf))['"]/g)) assetPaths.add(match[1]);
+  // CSS-paden beginnen bij het stylesheet, niet bij de HTML-pagina.
+  if (file.endsWith('.css')) {
+    for (const match of source.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+      assert.doesNotMatch(match[1], /^(?:https?:|data:)/, file + ': expected a retained local asset');
+      const asset = relative(root, resolve(root, dirname(file), match[1])).replaceAll('\\', '/');
+      assert.ok(asset.startsWith('assets/'), file + ': ' + match[1]);
+      assetPaths.add(asset);
+    }
+  }
 }
 for (let i = 0; i < 7; i++) assetPaths.add('assets/figma/route-title-' + i + '.svg');
 
@@ -114,5 +126,5 @@ test('all active header logos are transparent; the replacement preserves the ori
   const paths = svg => [...svg.matchAll(/<path\b[^>]*>/g)].map(match => match[0]).filter(tag => !tag.includes('M85 0H0V35H85V0Z'));
   assert.deepEqual(paths(replacement), paths(original));
   assert.equal(replacement.match(/viewBox="([^"]+)"/)[1], original.match(/viewBox="([^"]+)"/)[1]);
-  assert.doesNotMatch(text['thread-figma.css'], /mix-blend-mode/);
+  assert.doesNotMatch(text['css/pages.css'], /mix-blend-mode/);
 });

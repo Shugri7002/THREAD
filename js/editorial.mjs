@@ -1,4 +1,4 @@
-import { topicKey } from './thread-topics.mjs';
+import { topicKey } from './topics.mjs';
 
 export function editorialSentences(value) {
   // Bescherm initialen: de punt in bijvoorbeeld K. betekent niet dat de zin stopt.

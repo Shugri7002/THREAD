@@ -1,4 +1,4 @@
-import { STATE_KEY, SURPRISE_CATEGORIES, validTopic, newThread, stepUrl, surpriseTopic } from '../thread-state.mjs';
+import { STATE_KEY, SURPRISE_CATEGORIES, validTopic, newThread, stepUrl, surpriseTopic } from './state.mjs';
 import { getElement, showError } from './helpers.mjs';
 import { storage, readThread, saveThread } from './storage.mjs';
 

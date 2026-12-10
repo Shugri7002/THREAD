@@ -1,72 +1,116 @@
 <!doctype html>
 <html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="referrer" content="no-referrer">
-    <title>THREAD — The connection</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="thread-figma.css">
-    <script type="module" src="js/connection.js"></script>
-</head>
-<body class="figma-body flow-body " data-thread-page="connection">
-<a class="flow-skip" href="#main-content">Skip to content</a>
-<div class="page flow-page figma-page">
-    <header class="figma-header "><a href="index.html" aria-label="THREAD home"><img src="assets/quick-logo.svg"
-                                                                                     alt="THREAD" id="thread-logo"
-                                                                                     width="85" height="30"></a><a
-            id="connection-back" class="figma-nav-arrow" href="reveal.html" aria-label="Back to connections"><img
-            src="assets/intro-back-arrow.svg" alt="" id="header-arrow" width="16" height="16"></a></header>
-    <main id="main-content">
-        <section id="missing-thread" class="flow-section" hidden>
-            <h1 class="flow-title">Find your next thread.</h1>
-            <p>This step or connection is no longer saved in this browser.</p>
-            <a class="flow-button" href="start.html">Start Your Thread</a><a class="flow-text-link" href="route.html">View
-            your thread</a><a class="flow-text-link" href="index.html">Back to Home</a>
-        </section>
-        <div id="flow-content" class="figma-explanation">
-            <section class="figma-connection-content">
-                <h1 class="connection-heading"><img src="assets/figma/connectionHeading-2328-5937.svg"
-                                                    alt="The connection"></h1>
-                <div class="figma-subject-pair">
-                    <article id="from-subject" class="figma-subject">
-                        <div id="from-media" class="subject-media"><img id="from-photo" alt="" hidden>
-                            <p id="from-fallback" class="image-fallback">Follow your curiosity</p></div>
-                        <div class="subject-caption"><p id="from-category" class="subject-category"></p>
-                            <h2 class="subject-name"><span id="from-name"></span><img id="from-title" alt="" hidden>
-                            </h2>
-                            <div id="from-credit"></div>
-                        </div>
-                    </article>
-                    <article id="to-subject" class="figma-subject">
-                        <div id="to-media" class="subject-media"><img id="to-photo" alt="" hidden>
-                            <p id="to-fallback" class="image-fallback">Follow your curiosity</p></div>
-                        <div class="subject-caption"><p id="to-category" class="subject-category"></p>
-                            <h2 class="subject-name"><span id="to-name"></span><img id="to-title" alt="" hidden></h2>
-                            <div id="to-credit"></div>
-                        </div>
-                    </article>
-                </div>
-                <section class="figma-connection-story"><p id="connection-text"></p>
-                    <div class="takeaway"><p class="label">IN ONE LINE</p>
-                        <p id="takeaway-text"></p></div>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="referrer" content="no-referrer">
+        <title>THREAD — The connection</title>
+        <link rel="stylesheet" href="css/base.css">
+        <link rel="stylesheet" href="css/pages.css">
+        <script type="module" src="js/connection.js"></script>
+    </head>
+    <body class="site-body" data-thread-page="connection">
+        <a class="flow-skip" href="#main-content">Skip to content</a>
+        <div class="site-page">
+            <header class="site-header">
+                <a href="index.html" aria-label="THREAD home">
+                    <img
+                        src="assets/quick-logo.svg"
+                        alt="THREAD"
+                        id="thread-logo"
+                        width="85"
+                        height="30">
+                </a>
+                <a
+                    id="connection-back"
+                    class="back-button"
+                    href="reveal.html"
+                    aria-label="Back to connections">
+                    <img
+                        src="assets/intro-back-arrow.svg"
+                        alt=""
+                        id="header-arrow"
+                        width="16"
+                        height="16">
+                </a>
+            </header>
+            <main id="main-content">
+                <section id="missing-thread" class="flow-section" hidden>
+                    <h1 class="flow-title">Find your next thread.</h1>
+                    <p>This step or connection is no longer saved in this browser.</p>
+                    <a class="flow-button" href="start.html">Start Your Thread</a>
+                    <a class="flow-text-link" href="route.html">View your thread</a>
+                    <a class="flow-text-link" href="index.html">Back to Home</a>
                 </section>
-                <p id="connection-notice" class="flow-note"></p>
-                <details class="connection-evidence">
-                    <summary>Connection source</summary>
-                    <a id="connection-source" class="flow-source" target="_blank" rel="noopener noreferrer"
-                       referrerpolicy="no-referrer">Read the source ↗</a></details>
-                <p id="flow-error" class="flow-error" role="alert" hidden></p>
-            </section>
-            <div class="figma-action">
-                <button id="continue-connection" class="flow-button" type="button"><img
-                        src="assets/connection-continue.svg" alt="Continue thread"></button>
-            </div>
-            <nav class="figma-utility" aria-label="Thread actions"><a id="route-link" href="route.html">View your
-                thread</a><a href="start.html">Start with a new topic</a></nav>
+                <div id="flow-content" class="connection-layout">
+                    <section class="connection-content">
+                        <h1 class="connection-heading">
+                            <img
+                                src="assets/figma/connectionHeading-2328-5937.svg"
+                                alt="The connection">
+                        </h1>
+                        <div class="subject-pair">
+                            <article id="from-subject" class="subject">
+                                <div id="from-media" class="subject-media">
+                                    <img id="from-photo" alt="" hidden>
+                                    <p id="from-fallback" class="image-fallback">
+                                        Follow your curiosity</p>
+                                </div>
+                                <p id="from-category" class="subject-category"></p>
+                                <h2 class="subject-name">
+                                    <span id="from-name"></span>
+                                    <img id="from-title" alt="" hidden>
+                                </h2>
+                                <div id="from-credit"></div>
+                            </article>
+                            <article id="to-subject" class="subject">
+                                <div id="to-media" class="subject-media">
+                                    <img id="to-photo" alt="" hidden>
+                                    <p id="to-fallback" class="image-fallback">
+                                        Follow your curiosity</p>
+                                </div>
+                                <p id="to-category" class="subject-category"></p>
+                                <h2 class="subject-name">
+                                    <span id="to-name"></span>
+                                    <img id="to-title" alt="" hidden>
+                                </h2>
+                                <div id="to-credit"></div>
+                            </article>
+                        </div>
+                        <section class="connection-story">
+                            <p id="connection-text"></p>
+                            <div class="takeaway">
+                                <p class="label">IN ONE LINE</p>
+                                <p id="takeaway-text"></p>
+                            </div>
+                        </section>
+                        <p id="connection-notice" class="flow-note"></p>
+                        <details class="connection-evidence">
+                            <summary>Connection source</summary>
+                            <a
+                                id="connection-source"
+                                class="flow-source"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                referrerpolicy="no-referrer">
+                                Read the source ↗</a>
+                        </details>
+                        <p id="flow-error" class="flow-error" role="alert" hidden></p>
+                    </section>
+                    <div class="page-action">
+                        <button id="continue-connection" class="flow-button" type="button">
+                            <img src="assets/connection-continue.svg" alt="Continue thread">
+                        </button>
+                    </div>
+                    <nav class="thread-links" aria-label="Thread actions">
+                        <a id="route-link" href="route.html">View your thread</a>
+                        <a href="start.html">Start with a new topic</a>
+                    </nav>
+                </div>
+            </main>
         </div>
-    </main>
-</div>
-<noscript><p class="flow-status">Enable JavaScript to start and save a thread.</p></noscript>
-</body>
+        <noscript>
+            <p class="flow-status">Enable JavaScript to start and save a thread.</p>
+        </noscript>
+    </body>
 </html>

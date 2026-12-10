@@ -1,4 +1,4 @@
-import { STATE_KEY, loadState, validTopic } from '../thread-state.mjs';
+import { STATE_KEY, loadState, validTopic } from './state.mjs';
 
 // Browseropslag kan geblokkeerd zijn; de bestaande foutmeldingen vangen dit op.
 let storage = null;

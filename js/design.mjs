@@ -1,4 +1,4 @@
-import { topicKey } from './thread-topics.mjs';
+import { topicKey } from './topics.mjs';
 
 // Bewaar de originele Figma-gegevens zodat tekst, artwork en afmetingen bij elkaar blijven.
 // Nieuwe AI-verbindingen komen uit de Netlify Function, niet uit deze ontwerplijst.

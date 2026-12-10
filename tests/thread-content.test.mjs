@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getTopicProfile, commonsImage, editorialExcerpt, choosePage, safeWikiUrl,
-  topicImage, resolveTopicImage, quickReadContent, imagePresentation, topicOneLiner } from '../thread-content.mjs';
-import { validOneLiner, curatedTopicLine, relationshipLine, editorialLine, editorialSentences } from '../thread-editorial.mjs';
-import { normalizeTopic, topicKey, filterConnections } from '../thread-topics.mjs';
-import { newThread, continueThread } from '../thread-state.mjs';
-import { designArtwork, designTopic } from '../thread-design.mjs';
+  topicImage, resolveTopicImage, quickReadContent, imagePresentation, topicOneLiner } from '../js/content.mjs';
+import { validOneLiner, curatedTopicLine, relationshipLine, editorialLine, editorialSentences } from '../js/editorial.mjs';
+import { normalizeTopic, topicKey, filterConnections } from '../js/topics.mjs';
+import { newThread, continueThread } from '../js/state.mjs';
+import { designArtwork, designTopic } from '../js/design.mjs';
 
 const source = { title: 'Cindy Sherman', fullurl: 'https://en.wikipedia.org/wiki/Cindy_Sherman',
   description: 'American photographer and visual artist', pageimage: 'Cindy Sherman.jpg',
@@ -246,7 +246,7 @@ test('forward exploration excludes visited topics, duplicates, aliases and direc
 });
 
 test('one image resolver prefers local Quick Read photos and reuses sourced images with aliases and attribution', async () => {
-  const { DESIGN } = await import('../thread-design.mjs');
+  const { DESIGN } = await import('../js/design.mjs');
   for (const subject of DESIGN.catalog) {
     assert.equal(topicImage(subject.name, subject.category).url, subject.photo);
     assert.equal((await resolveTopicImage(subject.name.toUpperCase(), subject.category)).url, subject.photo);

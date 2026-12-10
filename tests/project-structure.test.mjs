@@ -6,6 +6,9 @@ import { resolve, dirname } from 'node:path';
 const root = resolve(import.meta.dirname, '..');
 const rootFiles = await readdir(root);
 const sources = rootFiles.filter(name => /\.(html|css|js|mjs)$/.test(name));
+for (const name of await readdir(resolve(root, 'css'))) {
+  sources.push('css/' + name);
+}
 for (const name of await readdir(resolve(root, 'js'))) {
   sources.push('js/' + name);
 }
@@ -59,6 +62,14 @@ test('each interactive HTML page loads exactly one page module', async () => {
     assert.equal(scripts.length, 1, page);
     assert.match(scripts[0][0], /type="module"/, page);
     assert.ok(scripts[0][0].includes('src="' + expectedScript + '"'), page);
+  }
+});
+
+test('pages load the shared CSS before page styles without duplicate stylesheets', async () => {
+  for (const page of rootFiles.filter(name => name.endsWith('.html'))) {
+    const html = await readFile(resolve(root, page), 'utf8');
+    const styles = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(styles, page === 'explore.html' ? ['css/base.css'] : ['css/base.css', 'css/pages.css'], page);
   }
 });
 

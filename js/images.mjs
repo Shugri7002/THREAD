@@ -1,4 +1,4 @@
-import { topicImage, resolveTopicImage, imagePresentation } from '../thread-content.mjs';
+import { topicImage, resolveTopicImage, imagePresentation } from './content.mjs';
 import { storage } from './storage.mjs';
 import { createElement, createLink } from './helpers.mjs';
 

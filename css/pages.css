@@ -1,0 +1,1618 @@
+/* Paginaopmaak. Zoek hieronder de naam van de pagina die je wilt aanpassen. */
+
+/* Deze pagina's gebruiken ook de lichtere en zwaardere gewichten. */
+@font-face {
+    font-family: "Intro Manrope";
+    src: url("../assets/intro-manrope.ttf") format("truetype");
+    font-weight: 200 800;
+    font-display: swap;
+}
+
+.site-body {
+    margin: 0;
+    background: #FFFFFF;
+    color: #0E1320;
+    font-family: "Intro Manrope", Manrope, Arial, sans-serif;
+    font-weight: 500;
+}
+
+.site-page {
+    width: 390px;
+    max-width: 100%;
+    min-height: 844px;
+    margin: 0 auto;
+    padding: 0;
+    background: #FFFFFF;
+    overflow-wrap: anywhere;
+    --accent: #D4FF60;
+    --action: #4200F6;
+    --action-ink: #FFFFFF;
+    --label-ink: #0E1320;
+    --intro-bg: #D4FF60;
+    --intro-card: #4200F6;
+    --intro-ink: #D4FF60;
+    --u: min(1px, calc(100vw / 390));
+}
+
+.site-body[data-theme="photography"] .site-page {
+    --accent: #FF4733;
+    --action: #0E1320;
+    --intro-bg: #FF4733;
+    --intro-card: #0E1320;
+    --intro-ink: #FF4733;
+}
+
+.site-body[data-theme="film"] .site-page {
+    --accent: #4200F6;
+    --action: #D4FF60;
+    --action-ink: #0E1320;
+    --label-ink: #FFFFFF;
+    --intro-bg: #4200F6;
+    --intro-card: #D4FF60;
+    --intro-ink: #4200F6;
+}
+
+.site-body[data-theme="art"] .site-page {
+    --accent: #F238A7;
+    --intro-bg: #F238A7;
+    --intro-card: #9CF0E3;
+    --intro-ink: #F238A7;
+}
+
+.site-body[data-theme="books"] .site-page {
+    --accent: #F238A7;
+    --intro-bg: #00E5CC;
+    --intro-card: #F238A7;
+    --intro-ink: #9CF0E3;
+}
+
+.site-body[data-theme="fashion"] .site-page {
+    --accent: #FF4733;
+    --intro-bg: #FF4733;
+    --intro-card: #1B1515;
+    --intro-ink: #FF4733;
+}
+
+.site-page img {
+    max-width: 100%;
+    display: block;
+    height: auto;
+}
+
+.site-header {
+    height: 80px;
+    padding: 0 20px;
+    border-bottom: 1px solid #0E1320;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.site-header > a:first-child {
+    flex-shrink: 0;
+}
+
+.back-button {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid var(--action);
+    border-radius: 50%;
+    background: var(--action);
+}
+
+.back-button img {
+    width: 16px;
+    height: 16px;
+}
+
+.flow-title {
+    margin: 0;
+    font-size: 34px;
+    line-height: 1;
+}
+
+.flow-subtitle {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.12;
+}
+
+.flow-note {
+    margin: 0;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #666666;
+}
+
+.flow-button {
+    width: 100%;
+    padding: 16px 24px;
+    border: 0;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    text-align: left;
+    text-decoration: none;
+    font: inherit;
+    font-weight: 600;
+    line-height: 20px;
+    cursor: pointer;
+    background: var(--action);
+    color: var(--action-ink);
+    min-height: 58px;
+    font-family: "Intro Manrope", Arial, sans-serif;
+    font-size: 14px;
+}
+
+.flow-button::after {
+    content: "";
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    background: url("../assets/reveal-action-arrow.svg") center / contain no-repeat;
+    background-image: url("../assets/reveal-action-arrow.svg");
+}
+
+.site-body[data-theme="film"] .flow-button::after {
+    background-image: url("../assets/intro-next-arrow.svg");
+    filter: brightness(0);
+}
+
+.flow-button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.flow-button-secondary {
+    background: #FFFFFF;
+    color: #0E1320;
+    border: 1px solid #0E1320;
+    justify-content: center;
+}
+
+.flow-button-secondary::after {
+    content: none;
+}
+
+.flow-button > img {
+    max-width: calc(100% - 32px);
+}
+
+.site-page :focus-visible {
+    outline: 3px solid #4200F6;
+    outline-offset: 4px;
+}
+
+.intro-body .site-page :focus-visible {
+    outline-color: var(--intro-ink);
+}
+
+.thread-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 12px 20px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.thread-links a {
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    text-decoration: underline;
+}
+
+.connection-disclaimer {
+    padding: 0 20px 20px;
+}
+
+.page-action {
+    border-top: 1px solid #C9C9C9;
+    padding: 24px 20px 32px;
+}
+
+.page-action .flow-button {
+    margin: 0;
+}
+
+/* Homepage: achtergrond, hoofdafbeelding en startknop. */
+
+.home-hero {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 390 / 844;
+    background: #C4DEFB url("../assets/figma/cloud-background.png") center / cover no-repeat;
+}
+
+.home-hero .home-artwork {
+    width: 100%;
+    height: auto;
+}
+
+.home-cta {
+    position: absolute;
+    left: 6.153846%;
+    top: 92.890995%;
+    width: 87.692308%;
+    height: 5.21327%;
+    padding: 0 5.128205%;
+    display: grid;
+    place-items: center;
+    background: #F238A7;
+    border-radius: 22px;
+}
+
+.home-cta img {
+    max-height: 100%;
+}
+
+.home-resume {
+    padding: 0 20px;
+}
+
+.home-resume:has([hidden]) {
+    display: none;
+}
+
+/* Start gebruikt deze compacte header; de oude categoriekaarten zijn niet meer actief. */
+
+.start-header {
+    height: 64px;
+    border: 0;
+}
+
+.search-section {
+    padding: 32px 20px;
+    border-top: 1px solid #C9C9C9;
+    background: #FFFFFF;
+    color: #0E1320;
+}
+
+.search-section > p {
+    font-size: 16px;
+    line-height: 1.55;
+}
+
+.search-section .flow-title {
+    margin-bottom: 16px;
+}
+
+.search-section .flow-input-label {
+    margin-top: 24px;
+}
+
+.search-section .flow-note {
+    margin: 10px 0 0;
+}
+
+.search-section .flow-button {
+    margin-top: 20px;
+}
+
+.search-section .thread-links {
+    padding-inline: 0;
+}
+
+.search-section .flow-error {
+    margin-top: 16px;
+}
+
+/* Startpagina: zoekveld en knoppen. */
+
+.start-search {
+    border-top: 0;
+    padding-top: 32px;
+}
+
+.start-search > .flow-title {
+    text-align: center;
+    font-size: 40px;
+    margin: 0 0 40px;
+}
+
+.start-search .start-categories {
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 12px 0 24px;
+    text-align: center;
+}
+
+.start-search .start-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 36px 0 24px;
+    font-size: 11px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.start-divider::before,
+.start-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #C9C9C9;
+}
+
+.start-search .flow-button-secondary {
+    background: var(--accent);
+    border-color: #4200F6;
+    color: #4200F6;
+}
+
+.start-page .site-page {
+    background: #FFFFFF;
+}
+
+.start-page .start-header {
+    background: transparent;
+}
+
+.start-page .start-search {
+    background: transparent;
+    min-height: 780px;
+}
+
+.start-page form {
+    padding: 26px 20px;
+    border-radius: 24px;
+    background: #4200F6;
+    color: #D4FF60;
+}
+
+.start-page form .flow-button[type="submit"] {
+    background: #F238A7;
+    color: #0E1320;
+}
+
+.start-page .start-divider {
+    color: #D4FF60;
+}
+
+.start-page .start-divider::before,
+.start-page .start-divider::after {
+    background: #D4FF60;
+}
+
+/* Oudere artiestenpagina: kaarten en afbeeldingsuitsnedes. */
+
+.artists-page .site-page {
+    background: #D4FF60;
+}
+
+.artist-header {
+    height: 70px;
+    padding: 12px 22px 0;
+    border: 0;
+}
+
+.artist-header .back-button img {
+    transform: rotate(180deg);
+}
+
+.artist-picker {
+    min-height: 774px;
+    padding: 7px 19px 40px;
+}
+
+.artist-picker > h1 {
+    position: relative;
+    margin: 0 -3px;
+    height: 62px;
+}
+
+.artist-picker > h1 img {
+    position: absolute;
+    left: 17.3522%;
+    top: 10.108px;
+    max-width: 65.363% !important;
+}
+
+.artist-picker > p {
+    margin: 8px -3px 14px;
+    text-align: center;
+    font-size: 14px;
+    line-height: 19px;
+    font-weight: 400;
+}
+
+.artist-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 8px;
+}
+
+.artist-tile {
+    position: relative;
+    aspect-ratio: 172 / 202;
+    padding: 0;
+    border: 1px solid #D4FF60;
+    border-radius: 14px;
+    background: #4200F6;
+    cursor: pointer;
+}
+
+.artist-portrait {
+    position: absolute;
+    left: 6.7442%;
+    top: 6.2376%;
+    width: 85.9302%;
+}
+
+.artist-card-shape {
+    position: absolute;
+    left: -.4px;
+    top: -.4px;
+    width: calc(100% + .8px);
+    max-width: none !important;
+}
+
+.artist-label {
+    position: absolute;
+    left: 18.6047%;
+    top: 93.0693%;
+    max-width: 76% !important;
+}
+
+.artist-tile:nth-child(2) .artist-label {
+    left: 15.6977%;
+}
+
+.artist-tile:nth-child(3) .artist-label {
+    left: 31.3953%;
+}
+
+.artist-tile:nth-child(6) .artist-label {
+    left: 22.093%;
+}
+
+.artist-arrow {
+    position: absolute;
+    left: 79.0698%;
+    top: 82.1782%;
+    width: 16.8605%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #D4FF60;
+}
+
+.artist-arrow img {
+    width: 14px;
+    height: 14px;
+}
+
+.artist-tile:nth-child(2) .artist-arrow,
+.artist-tile:nth-child(3) .artist-arrow,
+.artist-tile:nth-child(6) .artist-arrow {
+    left: 79.6512%;
+    top: 82.6733%;
+    background: #4200F6;
+    border: .8px solid #D4FF60;
+}
+
+/* Introductiepagina: vaste afmetingen en positie van de onderdelen. */
+
+.intro-body .site-page {
+    background: var(--intro-bg);
+    color: #0E1320;
+}
+
+.intro-body[data-theme="film"] .site-page {
+    color: #FFFFFF;
+}
+
+.intro-body .site-header {
+    height: calc(80 * var(--u));
+    padding-inline: calc(20 * var(--u));
+    border-color: currentColor;
+}
+
+.intro-body .site-header > a:first-child img {
+    width: calc(85 * var(--u));
+}
+
+.intro-body .back-button {
+    width: calc(36 * var(--u));
+    height: calc(36 * var(--u));
+    background: var(--intro-card);
+    border-color: var(--intro-card);
+}
+
+.intro-body .back-button img {
+    width: calc(16 * var(--u));
+    height: calc(16 * var(--u));
+}
+
+.intro-layout {
+    padding: calc(20 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.intro-card {
+    position: relative;
+    flex-shrink: 0;
+    height: calc(620 * var(--u));
+    border-radius: calc(14 * var(--u));
+    background: var(--intro-card);
+    color: var(--intro-ink);
+}
+
+.intro-heading {
+    position: absolute;
+    left: calc(24 * var(--u));
+    top: calc(32 * var(--u));
+    max-width: calc(302 * var(--u)) !important;
+}
+
+.intro-dynamic-title {
+    position: absolute;
+    top: calc(32 * var(--u));
+    left: calc(24 * var(--u));
+    right: calc(24 * var(--u));
+    margin: 0;
+    font-family: Maver, "Arial Black", Arial, sans-serif;
+    font-size: 40px;
+    font-weight: 900;
+    line-height: .98;
+    text-transform: uppercase;
+}
+
+.intro-photo {
+    position: absolute;
+    left: calc(15.6 * var(--u));
+    top: calc(146 * var(--u));
+    width: calc(317.8 * var(--u));
+    height: calc(447.8 * var(--u)) !important;
+    object-fit: contain;
+}
+
+.intro-card .intro-category {
+    position: absolute;
+    left: calc(24 * var(--u));
+    bottom: calc(24 * var(--u));
+    margin: 0;
+    padding: calc(8 * var(--u)) calc(14 * var(--u));
+    border-radius: 100px;
+    background: var(--intro-bg);
+    color: var(--intro-card);
+    text-transform: uppercase;
+    font-size: calc(12 * var(--u));
+    font-weight: 600;
+    line-height: 16px;
+    max-width: 70%;
+}
+
+.intro-card .intro-next {
+    position: absolute;
+    top: calc(514 * var(--u));
+    right: calc(11 * var(--u));
+    width: calc(66 * var(--u));
+    height: calc(66 * var(--u));
+    border-radius: 50%;
+    background: var(--intro-bg);
+    display: grid;
+    place-items: center;
+}
+
+.intro-card .intro-next img {
+    width: calc(22 * var(--u));
+    height: calc(22 * var(--u));
+}
+
+.intro-progress {
+    position: absolute;
+    top: 120px;
+    left: 24px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.intro-progress span {
+    margin-right: 5px;
+}
+
+.intro-progress i {
+    width: 5px;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    opacity: .55;
+}
+
+.intro-progress i:first-of-type {
+    width: 15px;
+    opacity: 1;
+}
+
+.intro-fallback {
+    padding: 24px;
+    border: 1px solid currentColor;
+    border-radius: 14px;
+    text-align: center;
+    line-height: 1.55;
+}
+
+.intro-fallback span {
+    display: block;
+    font-size: 12px;
+}
+
+/* Quick Read: titels, afbeelding, tekst en tussenruimte. */
+
+.quick-read {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 24px 20px 32px;
+    gap: 19px;
+}
+
+.quick-read .topic-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.topic-heading .pill {
+    margin: 0;
+    padding: 7px 12px;
+    background: var(--accent);
+    color: var(--label-ink);
+    border: 0;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.quick-read .topic-title {
+    margin: 0;
+    padding: 0;
+    font-family: Maver, "Arial Black", Arial, sans-serif;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: 46px;
+    line-height: 1.04;
+    width: 100%;
+}
+
+.quick-read .topic-title:has(img:not([hidden])) {
+    position: relative;
+    height: var(--title-height);
+}
+
+.quick-read .topic-title > img {
+    position: absolute;
+    left: var(--title-left);
+    top: var(--title-top);
+    max-width: calc(100% - var(--title-left));
+}
+
+.subject-media {
+    position: relative;
+    overflow: hidden;
+    border: 4px solid var(--subject-accent, var(--accent));
+    border-radius: 14px;
+    background: #D6D6D6;
+}
+
+.subject-media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+}
+
+.quick-read .topic-image {
+    width: 100%;
+    height: 309px;
+    aspect-ratio: auto;
+}
+
+.site-body[data-subject="frank-ocean"] .quick-read .topic-image {
+    height: 317px;
+}
+
+.topic-fallback {
+    min-height: 160px;
+    padding: 24px;
+    border: 1px solid #C9C9C9;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: #E9E9E9;
+    color: #666666;
+    font-size: 13px;
+}
+
+.quick-read .topic-copy {
+    margin: 0;
+    color: #666666;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.55;
+}
+
+.quick-read .tabs {
+    flex-shrink: 0;
+    height: 52px;
+}
+
+.quick-read .tabs span {
+    padding: 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.quick-read .active-tab {
+    border-color: var(--accent);
+}
+
+.quick-read .tabs [aria-disabled] {
+    color: #666666;
+    cursor: default;
+}
+
+.quick-read .quick-article {
+    gap: 18px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.7;
+}
+
+.quick-read .read-row {
+    font-size: 12px;
+}
+
+.quick-read .article-title {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.quick-read .quick-article .takeaway {
+    padding: 18px;
+    background: var(--accent);
+    color: var(--label-ink);
+    border-color: var(--label-ink);
+}
+
+/* Verbindingskaarten: categoriekleuren, tekst en knoppen. */
+
+.connection-options {
+    display: flex;
+    flex-direction: column;
+    padding: 32px 20px 48px;
+    gap: 20px;
+    border-top: 1px solid #C9C9C9;
+}
+
+.connection-options .section-title {
+    margin: 0 0 10px;
+    padding: 0;
+    position: relative;
+    height: 40px;
+}
+
+.connection-options .section-copy {
+    font-size: 15px;
+    line-height: 1.5;
+    font-weight: 600;
+}
+
+.connection-options .thread-links {
+    padding: 0;
+}
+
+.connection-options #result-summary:empty,
+.connection-options #ai-results:empty {
+    display: none;
+}
+
+.connection-options .connection-cards {
+    gap: 20px;
+    width: 100%;
+}
+
+.flow-card {
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    text-align: left;
+    --card-bg: #0E1320;
+    --card-accent: #FF4733;
+    --card-label: #0E1320;
+    --card-copy: #999999;
+    --card-line: #37393D;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--card-line);
+    border-radius: 16px;
+    background: var(--card-bg);
+}
+
+.flow-card[data-category="Music"] {
+    --card-bg: #4200F6;
+    --card-accent: #D4FF60;
+    --card-copy: #FFFFFF;
+}
+
+.flow-card[data-category="Film"] {
+    --card-bg: #D4FF60;
+    --card-accent: #4200F6;
+    --card-label: #FFFFFF;
+    --card-copy: #37393D;
+}
+
+.flow-card[data-category="Books"] {
+    --card-bg: #00E5CC;
+    --card-accent: #F238A7;
+    --card-label: #9CF0E3;
+    --card-copy: #00574D;
+    --card-line: #00B5A0;
+}
+
+.flow-card[data-category="Art"] {
+    --card-bg: #F238A7;
+    --card-accent: #9CF0E3;
+    --card-label: #F238A7;
+    --card-copy: #9CF0E3;
+}
+
+.flow-card[data-category="Fashion"] {
+    --card-bg: #FF4733;
+    --card-accent: #1B1515;
+    --card-label: #FF4733;
+    --card-copy: #1B1515;
+}
+
+.flow-card .card-body {
+    min-width: 0;
+    gap: 10px;
+    min-height: 206px;
+    padding: 20px;
+    color: var(--card-copy);
+}
+
+.flow-card .card-category {
+    margin: 0;
+    padding: 4px 10px;
+    background: var(--card-accent);
+    color: var(--card-label);
+    font-size: 10px;
+    line-height: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.flow-card .flow-card-title {
+    margin: 5px 0 2px;
+    color: var(--card-accent);
+    font-family: Maver, "Arial Black", Arial, sans-serif;
+    font-size: 25px;
+    font-weight: 900;
+    line-height: 1.12;
+    text-transform: uppercase;
+}
+
+.flow-card .flow-card-title img {
+    filter: none;
+}
+
+.flow-card .flow-explanation {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 500;
+    color: inherit;
+}
+
+.flow-card .flow-source {
+    color: inherit;
+    font-size: 11px;
+    min-height: 24px;
+    width: fit-content;
+    margin: 0;
+    padding: 0;
+}
+
+.flow-card .card-image {
+    flex-shrink: 0;
+    order: -1;
+    height: 200px;
+    border-color: var(--card-line);
+    position: relative;
+    overflow: hidden;
+}
+
+.flow-card .card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.flow-card[data-subject="blonde-cover"] .card-image {
+    display: grid;
+    place-items: center;
+    background: #F8F8F8;
+}
+
+.card-image-slot {
+    width: 278px;
+    height: 206px;
+    max-width: 100%;
+    max-height: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.flow-card .flow-continue {
+    margin-top: auto;
+    padding: 14px 0 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    min-height: 46px;
+    font-size: 13px;
+}
+
+.flow-card .flow-continue::after {
+    content: none;
+    display: none;
+}
+
+.flow-card-arrow {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border-radius: 50%;
+    background: var(--card-accent);
+    display: grid;
+    place-items: center;
+}
+
+.flow-card-arrow > img {
+    display: block;
+    width: 16px;
+    height: 16px;
+    max-width: none;
+    filter: none;
+    opacity: 1;
+    pointer-events: none;
+}
+
+.flow-card[data-category="Fashion"] .flow-card-arrow > img {
+    transform: rotate(180deg);
+}
+
+/* Oudere pair-pagina: twee onderwerpen met de verbindingsdraad. */
+
+.pair-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 32px 20px 48px;
+}
+
+.pair-question {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: #0E1320;
+    text-align: center;
+}
+
+.pair-question h1,
+.pair-question p {
+    margin: 0;
+}
+
+.pair-question h1 {
+    position: relative;
+    width: 100%;
+    height: 74px;
+}
+
+.pair-question h1 img {
+    position: absolute;
+    left: 5.1628%;
+    top: 10.718px;
+    max-width: 89.564% !important;
+}
+
+.pair-question p {
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.subject {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+.subject .subject-media {
+    width: 100%;
+    height: 309px;
+}
+
+.subject:last-child .subject-media {
+    height: 256px;
+}
+
+.subject-category {
+    max-width: 100%;
+    width: fit-content;
+    margin: 0;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--subject-accent, var(--accent));
+    color: var(--subject-ink, #0E1320);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 15px;
+    text-transform: uppercase;
+}
+
+.subject[data-category="Music"] {
+    --subject-accent: #D4FF60;
+    --subject-ink: #0E1320;
+}
+
+.subject[data-category="Photography"] {
+    --subject-accent: #FF4733;
+    --subject-ink: #0E1320;
+}
+
+.subject[data-category="Film"] {
+    --subject-accent: #4200F6;
+    --subject-ink: #FFFFFF;
+}
+
+.subject[data-category="Books"],
+.subject[data-category="Art"] {
+    --subject-accent: #F238A7;
+    --subject-ink: #FFFFFF;
+}
+
+.subject-name {
+    width: 100%;
+    margin: 0;
+    font-family: Maver, "Arial Black", Arial, sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1.08;
+    text-transform: uppercase;
+}
+
+.subject-name:has(img:not([hidden])) {
+    position: relative;
+    height: var(--art-height, 30px);
+}
+
+.subject-name > img {
+    position: absolute;
+    top: var(--art-top, 0);
+    left: var(--art-left, 0);
+    max-width: calc(100% - var(--art-left, 0px));
+}
+
+.pair-layout > .subject:last-child .subject-name > img {
+    left: auto;
+    right: var(--art-right, 0);
+    margin: 0;
+}
+
+.site-body[data-figma-node="2328:5937"] .subject-pair .subject-media {
+    border: 1px solid #B8B8B8;
+}
+
+.site-body[data-figma-node="2328:5477"] .site-page {
+    --action: #0E1320;
+    --action-ink: #FFFFFF;
+}
+
+.pair-layout > .subject:last-child {
+    align-items: flex-end;
+    text-align: right;
+}
+
+.pair-layout > .subject:last-child .subject-name img {
+    margin-left: auto;
+}
+
+.pair-thread {
+    position: relative;
+    height: 372px;
+    width: 100%;
+    display: grid;
+    place-items: center;
+}
+
+.pair-thread img {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 372px;
+    max-width: none;
+    height: 88px;
+    transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+.pair-layout .subject-media {
+    margin-bottom: 8px;
+}
+
+.image-fallback {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    text-align: center;
+    font-size: 12px;
+    color: #666666;
+}
+
+/* Verbindingspagina: uitleg, bronnen en verdergaan. */
+
+.connection-layout {
+    min-height: 764px;
+    display: flex;
+    flex-direction: column;
+}
+
+.connection-content {
+    flex: 1;
+    padding: 22px 20px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.connection-content .connection-heading {
+    margin: 0;
+    padding: 0;
+    position: relative;
+    width: 100%;
+    height: 40px;
+}
+
+.connection-content .connection-heading img {
+    position: absolute;
+    left: 4.3306%;
+    top: 11.756px;
+    max-width: 90.803% !important;
+    margin: 0;
+}
+
+.connection-options .section-title img {
+    position: absolute;
+    left: .228px;
+    top: 11.756px;
+}
+
+.subject-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.subject-pair .subject {
+    gap: 12px;
+}
+
+.subject-pair .subject-media,
+.subject-pair .subject:last-child .subject-media {
+    height: 148px;
+}
+
+.subject-pair .subject-name {
+    font-size: 18px;
+    line-height: 1.15;
+}
+
+.connection-story {
+    color: #666666;
+    font-size: 16px;
+    line-height: 1.52;
+    font-weight: 500;
+}
+
+.connection-story p {
+    margin: 0;
+}
+
+.connection-story .takeaway {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border: 1px solid #4D5A00;
+    border-radius: 14px;
+    background: var(--accent);
+    color: var(--label-ink);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.connection-story .takeaway .label {
+    margin-bottom: 7px;
+    color: inherit;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.site-body[data-theme="film"] .connection-story .takeaway {
+    border-color: #4200F6;
+}
+
+.connection-evidence {
+    font-size: 12px;
+    color: #666666;
+    line-height: 1.5;
+}
+
+.connection-evidence summary {
+    min-height: 32px;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.connection-evidence[open] .flow-note {
+    margin-top: 8px;
+}
+
+/* Contentroute: achtergrond, draad en stapnummers. */
+
+.route-body .site-page {
+    background: #C4DEFB url("../assets/figma/cloud-background.png") center top / 390px 844px repeat-y;
+    color: #1B1515;
+}
+
+.route-header {
+    border-bottom-color: #1B1515;
+    height: 65px;
+    padding: 0 25px 0 20px;
+}
+
+.route-header .back-button {
+    width: 40px;
+    height: 40px;
+    background: #D4FF60;
+    border: 0;
+}
+
+.route-header .back-button img {
+    transform: rotate(180deg);
+    filter: brightness(0);
+}
+
+.route-page {
+    padding: 33px 0 32px;
+}
+
+.route-page > .flow-title {
+    margin: 0 20px 10px;
+    font-size: 32px;
+    line-height: 1;
+    text-align: center;
+    text-shadow: 1.25px 1.25px #1B151561;
+}
+
+.route-page .route-subtitle {
+    line-height: 22px;
+}
+
+.route-page .route-list {
+    margin-top: 43px;
+    padding-bottom: 10px;
+}
+
+.route-page .route-list::before {
+    background-image: url("../assets/route-thread.svg");
+}
+
+.route-page .route-stop {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-height: 89px;
+    padding-bottom: 12px;
+}
+
+.route-page .route-stop:nth-child(6n+1) {
+    min-height: 85px;
+}
+
+.route-page .route-stop:nth-child(6n+2) {
+    min-height: 95px;
+}
+
+.route-page .route-stop:nth-child(6n+3) {
+    min-height: 85px;
+}
+
+.route-page .route-stop:nth-child(6n+4) {
+    min-height: 92px;
+}
+
+.route-page .route-stop:nth-child(6n+5) {
+    min-height: 87px;
+}
+
+.route-page .route-stop:nth-child(6n+6) {
+    min-height: 88px;
+}
+
+.route-page .route-category {
+    order: -1;
+    max-width: 100%;
+    white-space: normal;
+    font-size: 10px;
+    line-height: 22px;
+}
+
+.route-page .route-name {
+    font-size: 17px;
+    line-height: 1;
+    font-weight: 900;
+}
+
+.route-page .flow-route-topic {
+    text-decoration: none;
+}
+
+.route-page .flow-route-topic:hover {
+    text-decoration: underline;
+}
+
+.route-page .route-number {
+    background: url("../assets/route-step-three-grain.svg"), url("../assets/route-step-three.svg");
+}
+
+.route-page .route-stop:nth-child(3n+1) .route-number {
+    background: url("../assets/route-step-one-grain.svg"), url("../assets/route-step-one.svg");
+}
+
+.route-page .route-stop:nth-child(3n+2) .route-number {
+    background: url("../assets/route-step-two-grain.svg"), url("../assets/route-step-two.svg");
+}
+
+.route-body .route-header .back-button {
+    background-image: url("../assets/route-button-grain.svg"), url("../assets/route-button.svg");
+}
+
+.route-page .route-art {
+    background: #F238A7;
+    color: #0E1320;
+}
+
+.route-page .route-fashion {
+    background: #FF4733;
+    color: #0E1320;
+}
+
+/* Onbekende onderwerpen: afbeeldingen en terugvalweergave. */
+
+.intro-card.is-dynamic {
+    height: auto;
+    min-height: calc(620 * var(--u));
+    display: flex;
+    flex-direction: column;
+    padding: 32px 24px 24px;
+    gap: 14px;
+}
+
+.is-dynamic .intro-dynamic-title {
+    position: static;
+    font-size: clamp(30px, 10vw, 40px);
+}
+
+.is-dynamic .intro-progress {
+    position: static;
+}
+
+.is-dynamic .intro-photo,
+.is-dynamic .intro-fallback {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 390px !important;
+    flex-shrink: 0;
+}
+
+.intro-photo.is-public {
+    object-fit: cover;
+    border-radius: 32px;
+    mask: radial-gradient(circle 48px at 100% 100%, transparent 98%, black 100%);
+}
+
+.is-dynamic .intro-category {
+    position: static;
+    max-width: 70%;
+    align-self: flex-start;
+}
+
+.is-dynamic .intro-next {
+    top: auto;
+    bottom: 14px;
+    right: 12px;
+    width: 66px;
+    height: 66px;
+}
+
+.cultural-fallback {
+    position: relative;
+    overflow: hidden;
+    min-height: 200px;
+    border: 0;
+    border-radius: 14px;
+    background: #4200F6 url("../assets/figma/cloud-background.png") center / cover;
+    color: #D4FF60;
+    display: grid;
+    place-items: center;
+}
+
+.cultural-fallback > img {
+    width: 130%;
+    max-width: none;
+    transform: rotate(-35deg);
+    pointer-events: none;
+}
+
+.cultural-fallback > span {
+    position: absolute;
+    bottom: 30px;
+    left: 20px;
+    right: 20px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #0E1320;
+}
+
+.intro-fallback.cultural-fallback {
+    position: absolute;
+    left: 16px;
+    top: 146px;
+    width: calc(100% - 32px);
+    height: 448px;
+    padding: 0;
+}
+
+.is-dynamic .intro-fallback.cultural-fallback {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+}
+
+.topic-fallback.cultural-fallback {
+    width: 100%;
+    height: 309px;
+}
+
+.flow-card .card-image > .cultural-fallback {
+    position: absolute;
+    inset: 0;
+    border-radius: 0;
+    background-color: var(--card-bg);
+}
+
+.flow-card .card-image > img {
+    position: relative;
+}
+
+.image-credit,
+.editorial-source {
+    font-size: 11px;
+    line-height: 1.5;
+    color: inherit;
+}
+
+.image-credit {
+    padding: 6px 0;
+}
+
+.image-credit a {
+    text-decoration: underline;
+    margin-right: 5px;
+}
+
+.image-credit summary {
+    cursor: pointer;
+    min-height: 24px;
+}
+
+.card-credit {
+    padding: 0 20px;
+    color: var(--card-copy);
+}
+
+.card-credit:empty {
+    display: none;
+}
+
+.subject .image-fallback {
+    background: #4200F6 url("../assets/reveal-thread.svg") center / 140% auto no-repeat;
+    color: #D4FF60;
+    border-radius: 14px;
+    align-items: end;
+    padding-bottom: 12px;
+}
+
+.thread-subject-photo {
+    object-fit: cover;
+    object-position: 50% 20%;
+}
+
+.thread-subject-photo[data-image-kind="work"] {
+    object-fit: contain;
+    object-position: 50% 50%;
+}
+
+.takeaway {
+    margin-top: 14px;
+    padding: 14px;
+    background: #E9E9E9;
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.takeaway p {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 389px) {
+
+    .artist-picker > h1 {
+        height: auto;
+        min-height: 58px;
+    }
+
+    .artist-label {
+        max-height: 7%;
+    }
+
+    .quick-read .topic-title {
+        font-size: 40px;
+    }
+
+    .quick-read .topic-image {
+        height: auto;
+        aspect-ratio: 350 / 309;
+    }
+
+    .site-body[data-subject="frank-ocean"] .quick-read .topic-image {
+        height: auto;
+        aspect-ratio: 350 / 317;
+    }
+}

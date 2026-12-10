@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { filterConnections } from '../../thread-topics.mjs';
-import { editorialLine } from '../../thread-editorial.mjs';
+import { filterConnections } from '../../js/topics.mjs';
+import { editorialLine } from '../../js/editorial.mjs';
 
 // Bestaande modelkeuze voor de serveraanvraag; de browser kiest geen ander model.
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';

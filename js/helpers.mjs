@@ -1,5 +1,5 @@
-import { requestedStep, stepUrl } from '../thread-state.mjs';
-import { DESIGN, designTopic, designCategory } from '../thread-design.mjs';
+import { requestedStep, stepUrl } from './state.mjs';
+import { DESIGN, designTopic, designCategory } from './design.mjs';
 
 const page = document.body.dataset.threadPage;
 

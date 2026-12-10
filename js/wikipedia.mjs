@@ -1,5 +1,5 @@
-import { normalizeTopic } from './thread-topics.mjs';
-import { editorialSentences } from './thread-editorial.mjs';
+import { normalizeTopic } from './topics.mjs';
+import { editorialSentences } from './editorial.mjs';
 
 const WIKI = 'https://en.wikipedia.org/w/api.php';
 const COMMONS = 'https://commons.wikimedia.org/w/api.php';

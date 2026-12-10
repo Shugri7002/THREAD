@@ -1,5 +1,5 @@
-import { STATE_KEY, stepUrl } from '../thread-state.mjs';
-import { designTopic } from '../thread-design.mjs';
+import { STATE_KEY, stepUrl } from './state.mjs';
+import { designTopic } from './design.mjs';
 import { getElement, setText, setImage, setTheme, showError, prepareThreadPage, AI_NOTICE } from './helpers.mjs';
 import { readThread, nextRequestAt } from './storage.mjs';
 import { beginImageRender } from './images.mjs';

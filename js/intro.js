@@ -1,6 +1,6 @@
-import { STATE_KEY, stepUrl } from '../thread-state.mjs';
-import { designTopic, designCategory } from '../thread-design.mjs';
-import { getTopicProfile } from '../thread-content.mjs';
+import { STATE_KEY, stepUrl } from './state.mjs';
+import { designTopic, designCategory } from './design.mjs';
+import { getTopicProfile } from './content.mjs';
 import { getElement, setText, setImage, showHeading, setTheme, prepareThreadPage } from './helpers.mjs';
 import { readThread, rememberProfile } from './storage.mjs';
 import { beginImageRender, renderTopicImage } from './images.mjs';
@@ -28,9 +28,9 @@ function renderIntro(thread, index, step) {
   renderTopicImage(getElement('intro-photo'), getElement('intro-fallback'), step.topic, step.category, getElement('image-credit'));
   getElement('intro-progress').hidden = Boolean(subject);
   const introCard = getElement('intro-card');
-  introCard.className = 'figma-intro-card';
+  introCard.className = 'intro-card';
   if (!subject) {
-    introCard.className = 'figma-intro-card is-dynamic';
+    introCard.className = 'intro-card is-dynamic';
   }
   setText('topic-category', category || 'Culture');
   if (subject) {

@@ -1,10 +1,10 @@
-import { CATEGORIES } from './thread-state.mjs';
-import { cleanWikiText, safeWikiUrl, editorialExcerpt, loadWikipediaProfile } from './thread-wikipedia.mjs';
+import { CATEGORIES } from './state.mjs';
+import { cleanWikiText, safeWikiUrl, editorialExcerpt, loadWikipediaProfile } from './wikipedia.mjs';
 // Bestaande imports van deze broncontroles blijven werken.
-export { safeWikiUrl, editorialExcerpt, choosePage, commonsImage } from './thread-wikipedia.mjs';
-import { normalizeTopic, topicKey } from './thread-topics.mjs';
-import { designArtwork } from './thread-design.mjs';
-import { curatedTopicLine, editorialLine, editorialSentences } from './thread-editorial.mjs';
+export { safeWikiUrl, editorialExcerpt, choosePage, commonsImage } from './wikipedia.mjs';
+import { normalizeTopic, topicKey } from './topics.mjs';
+import { designArtwork } from './design.mjs';
+import { curatedTopicLine, editorialLine, editorialSentences } from './editorial.mjs';
 
 // Deel gelijktijdige aanvragen voor hetzelfde onderwerp: één bronantwoord per pagina.
 const pending = new Map();

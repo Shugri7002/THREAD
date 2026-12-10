@@ -1,5 +1,5 @@
-import { topicKey, visitedTopics } from './thread-topics.mjs';
-import { validOneLiner } from './thread-editorial.mjs';
+import { topicKey, visitedTopics } from './topics.mjs';
+import { validOneLiner } from './editorial.mjs';
 export const STATE_KEY = 'threadState';
 export const CATEGORIES = ['Music', 'Film', 'Books', 'Art', 'Photography', 'Fashion'];
 export const SURPRISE_TOPICS = [

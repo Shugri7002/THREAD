@@ -1,5 +1,5 @@
-import { STATE_KEY, stepUrl } from '../thread-state.mjs';
-import { DESIGN, designTopic, designCategory } from '../thread-design.mjs';
+import { STATE_KEY, stepUrl } from './state.mjs';
+import { DESIGN, designTopic, designCategory } from './design.mjs';
 import { getElement, createElement, createLink, prepareThreadPage } from './helpers.mjs';
 import { readThread } from './storage.mjs';
 

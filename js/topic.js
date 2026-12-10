@@ -1,6 +1,6 @@
-import { STATE_KEY } from '../thread-state.mjs';
-import { designTopic, designCategory } from '../thread-design.mjs';
-import { getTopicProfile, quickReadContent, topicOneLiner } from '../thread-content.mjs';
+import { STATE_KEY } from './state.mjs';
+import { designTopic, designCategory } from './design.mjs';
+import { getTopicProfile, quickReadContent, topicOneLiner } from './content.mjs';
 import { getElement, setText, createElement, createLink, setImage, showHeading, setTheme, prepareThreadPage, AI_NOTICE } from './helpers.mjs';
 import { readThread, rememberProfile } from './storage.mjs';
 import { beginImageRender, renderTopicImage } from './images.mjs';
