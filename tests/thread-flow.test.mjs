@@ -44,6 +44,9 @@ async function mount(page, storage, { search = '', htmlFile, profile = null, pro
     replaceChildren(...nodes) { this.children = nodes; }
     setAttribute(name, value) { this.attributes[name] = value; }
     addEventListener(name, fn) { this.listeners[name] = fn; }
+    // Bestaande kliktests moeten ook de via onclick gekoppelde actie uitvoeren.
+    set onclick(handler) { this.listeners.click = handler; }
+    get onclick() { return this.listeners.click; }
     focus() { this.focused = true; }
     requestSubmit() { this.listeners.submit({ preventDefault() {} }); }
   }
@@ -719,7 +722,8 @@ test('Ursula and other sourced subjects use the Frank Ocean Quick Read structure
   const html = await readFile(new URL('../topic.html', import.meta.url), 'utf8');
   for (const id of ['topic-category', 'current-topic', 'topic-artwork', 'topic-intro-copy', 'read-time', 'article-lead',
     'article-one', 'article-two', 'article-takeaway', 'discover-link']) assert.ok(html.includes('id="' + id + '"'));
-  assert.match(html, /Quick Read<\/span>.*Listen<\/span>.*Deep Dive<\/span>/);
+  // De formatter mag regeleinden toevoegen; de drie tabteksten en hun volgorde blijven verplicht.
+  assert.match(html, /Quick Read<\/span>.*Listen<\/span>.*Deep Dive<\/span>/s);
   assert.doesNotMatch(html, /step-count|article-bridge|Look beyond this story|Step \d+ of your thread/);
 });
 

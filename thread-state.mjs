@@ -12,11 +12,14 @@ export const SURPRISE_TOPICS = [
 ];
 // De lijst hierboven bevat steeds vier onderwerpen per categorie.
 export const SURPRISE_CATEGORIES = {};
-for (let index = 0; index < SURPRISE_TOPICS.length; index++) {
-  const categoryIndex = Math.floor(index / 4);
-  SURPRISE_CATEGORIES[SURPRISE_TOPICS[index]] = CATEGORIES[categoryIndex];
+let surpriseTopicIndex = 0;
+for (const topic of SURPRISE_TOPICS) {
+  const categoryIndex = Math.floor(surpriseTopicIndex / 4);
+  SURPRISE_CATEGORIES[topic] = CATEGORIES[categoryIndex];
+  surpriseTopicIndex += 1;
 }
 
+// Weiger lege, te lange of onveilige onderwerpteksten.
 export function validTopic(topic, limit = 160) {
   if (typeof topic !== 'string') return false;
   if (!topic.trim() || topic.length > limit) return false;
@@ -24,28 +27,31 @@ export function validTopic(topic, limit = 160) {
   return true;
 }
 
-export function validConnection(item) {
-  if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
-  if (item.oneLiner != null && !validOneLiner(item.oneLiner)) return false;
-  if (item.topicOneLiner != null && !validOneLiner(item.topicOneLiner)) return false;
-  if (!CATEGORIES.includes(item.category)) return false;
-  if (!['low', 'medium', 'high'].includes(item.confidence)) return false;
+// Controleer verbindingen opnieuw voordat ze worden getoond of opgeslagen.
+export function validConnection(connection) {
+  if (!connection || typeof connection !== 'object' || Array.isArray(connection)) return false;
+  if (connection.oneLiner !== null && connection.oneLiner !== undefined && !validOneLiner(connection.oneLiner)) return false;
+  if (connection.topicOneLiner !== null && connection.topicOneLiner !== undefined && !validOneLiner(connection.topicOneLiner)) return false;
+  if (!CATEGORIES.includes(connection.category)) return false;
+  if (!['low', 'medium', 'high'].includes(connection.confidence)) return false;
   // AI-uitvoer mag nooit doen alsof de feiten of bronnen al gecontroleerd zijn.
-  if (item.verified !== false || item.sourceVerified !== false) return false;
-  if (!validTopic(item.topicName, 200)) return false;
-  if (!validTopic(item.explanation, 700)) return false;
-  if (item.sourceUrl == null || item.sourceUrl === '') return true;
-  if (!validTopic(item.sourceUrl, 2000)) return false;
+  if (connection.verified !== false || connection.sourceVerified !== false) return false;
+  if (!validTopic(connection.topicName, 200)) return false;
+  if (!validTopic(connection.explanation, 700)) return false;
+  if (connection.sourceUrl === null || connection.sourceUrl === undefined || connection.sourceUrl === '') return true;
+  if (!validTopic(connection.sourceUrl, 2000)) return false;
   try {
-    const url = new URL(item.sourceUrl);
-    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password;
-  } catch { return false; }
+    const sourceUrl = new URL(connection.sourceUrl);
+    return ['http:', 'https:'].includes(sourceUrl.protocol) && !sourceUrl.username && !sourceUrl.password;
+  } catch {
+    return false;
+  }
 }
 
 export function validResults(data) {
   if (!data || data.verified !== false) return false;
   if (!Array.isArray(data.connections) || data.connections.length > 3) return false;
-  if (data.topicOneLiner != null && !validOneLiner(data.topicOneLiner)) return false;
+  if (data.topicOneLiner !== null && data.topicOneLiner !== undefined && !validOneLiner(data.topicOneLiner)) return false;
   for (const connection of data.connections) {
     if (!validConnection(connection)) return false;
   }
@@ -56,12 +62,14 @@ function validStep(step) {
   // Elke stap moet bruikbaar zijn voordat we de hele route terugzetten.
   if (!step || typeof step !== 'object' || Array.isArray(step)) return false;
   if (!validTopic(step.topic, 200)) return false;
-  if (step.oneLiner != null && !validOneLiner(step.oneLiner)) return false;
+  if (step.oneLiner !== null && step.oneLiner !== undefined && !validOneLiner(step.oneLiner)) return false;
   if (step.aliases !== undefined) {
     if (!Array.isArray(step.aliases) || step.aliases.length > 3) return false;
-    if (!step.aliases.every(name => validTopic(name, 200))) return false;
+    for (const alternativeName of step.aliases) {
+      if (!validTopic(alternativeName, 200)) return false;
+    }
   }
-  if (step.category != null && !CATEGORIES.includes(step.category)) return false;
+  if (step.category !== null && step.category !== undefined && !CATEGORIES.includes(step.category)) return false;
   if (step.results !== null && !validResults({ verified: false, connections: step.results })) return false;
   if (step.via !== null && !validConnection(step.via)) return false;
   return true;
@@ -75,9 +83,13 @@ export function loadState(storage) {
     if (typeof state.id !== 'string' || !/^[a-z0-9-]+$/.test(state.id)) return null;
     if (!Array.isArray(state.steps)) return null;
     if (state.steps.length === 0 || state.steps.length > 200) return null;
-    if (!state.steps.every(validStep)) return null;
+    for (const step of state.steps) {
+      if (!validStep(step)) return null;
+    }
     return state;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 
 export function newThread(topic, id) {
@@ -87,23 +99,25 @@ export function newThread(topic, id) {
   return { version: 1, id, steps: [firstStep] };
 }
 
+// Ga verder met een opgeslagen verbinding en behoud de eerdere stappen.
 export function continueThread(state, index, connection) {
   if (!Number.isInteger(index) || index < 0 || !validConnection(connection)) {
     throw new Error('Choose a connection from this step.');
   }
-  const results = state.steps[index]?.results;
-  let savedConnection = false;
-  if (Array.isArray(results)) {
-    // Vergelijk alle opgeslagen gegevens, zodat een aangepaste kaart niet wordt geaccepteerd.
-    const selected = JSON.stringify(connection);
-    for (const item of results) {
-      if (JSON.stringify(item) === selected) {
-        savedConnection = true;
-        break;
-      }
+  const selectedStep = state.steps[index];
+  if (!selectedStep || !Array.isArray(selectedStep.results)) {
+    throw new Error('Choose a connection from this step.');
+  }
+  // Vergelijk alle opgeslagen gegevens, zodat een aangepaste kaart niet wordt geaccepteerd.
+  const selectedConnectionText = JSON.stringify(connection);
+  let connectionWasSaved = false;
+  for (const savedConnection of selectedStep.results) {
+    if (JSON.stringify(savedConnection) === selectedConnectionText) {
+      connectionWasSaved = true;
+      break;
     }
   }
-  if (!savedConnection) throw new Error('Choose a connection from this step.');
+  if (!connectionWasSaved) throw new Error('Choose a connection from this step.');
   const connectionKey = topicKey(connection.topicName);
   for (const topic of visitedTopics(state)) {
     if (topicKey(topic) === connectionKey) {
@@ -125,7 +139,10 @@ export function continueThread(state, index, connection) {
   };
   if (validOneLiner(connection.topicOneLiner)) nextStep.oneLiner = connection.topicOneLiner;
   steps.push(nextStep);
-  return { ...state, steps };
+  // Kopieer alle bestaande velden; verander de oorspronkelijke thread niet.
+  const nextThread = { ...state };
+  nextThread.steps = steps;
+  return nextThread;
 }
 
 export function stepUrl(page, state, index) {
@@ -135,18 +152,23 @@ export function stepUrl(page, state, index) {
 
 export function requestedStep(state, search) {
   if (!state) return -1;
-  const params = new URLSearchParams(search);
-  if (params.has('thread') && params.get('thread') !== state.id) return -1;
-  if (!params.has('step')) return state.steps.length - 1;
-  const raw = params.get('step');
-  if (!/^\d+$/.test(raw)) return -1;
-  const index = Number(raw);
+  const searchParameters = new URLSearchParams(search);
+  if (searchParameters.has('thread') && searchParameters.get('thread') !== state.id) return -1;
+  if (!searchParameters.has('step')) return state.steps.length - 1;
+  const stepText = searchParameters.get('step');
+  if (!/^\d+$/.test(stepText)) return -1;
+  const index = Number(stepText);
   if (index < 0 || index >= state.steps.length) return -1;
   return index;
 }
 
-export function surpriseTopic(current, random = Math.random) {
+export function surpriseTopic(currentTopic, random = Math.random) {
   // De random-parameter maakt deze keuze ook voorspelbaar te testen, zonder echte API.
-  const choices = SURPRISE_TOPICS.filter((topic) => topic !== current);
-  return choices[Math.min(choices.length - 1, Math.floor(random() * choices.length))];
+  const availableTopics = [];
+  for (const topic of SURPRISE_TOPICS) {
+    if (topic !== currentTopic) availableTopics.push(topic);
+  }
+  const randomIndex = Math.floor(random() * availableTopics.length);
+  const selectedIndex = Math.min(availableTopics.length - 1, randomIndex);
+  return availableTopics[selectedIndex];
 }

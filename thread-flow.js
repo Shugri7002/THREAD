@@ -6,6 +6,7 @@ import { getTopicProfile, topicImage, resolveTopicImage, quickReadContent, topic
   imagePresentation, CONNECTION_ARROWS } from './thread-content.mjs';
 import { relationshipLine } from './thread-editorial.mjs';
 
+// Haal een HTML-element op via zijn ID.
 function getElement(id) {
   return document.getElementById(id);
 }
@@ -24,44 +25,57 @@ const NOTICE = 'AI-generated connections. Details may be inaccurate.';
 let renderVersion = 0;
 
 function setText(id, value) {
-  const node = getElement(id);
-  if (node) node.textContent = value;
+  const textElement = getElement(id);
+  if (textElement) textElement.textContent = value;
 }
 function message(value) {
-  const error = getElement('flow-error');
-  if (error) {
-    error.textContent = value;
-    error.hidden = !value;
-  }
+  const errorMessage = getElement('flow-error');
+  if (!errorMessage) return;
+  errorMessage.textContent = value;
+  errorMessage.hidden = !value;
 }
-function saveThread(next) {
+// Sla eerst de volledige thread op; werk daarna het schermgeheugen bij.
+function saveThread(nextThread) {
   // localStorage bewaart de route als tekst, ook als je naar een andere pagina gaat.
   try {
-    storage.setItem(STATE_KEY, JSON.stringify(next));
-  } catch { throw new Error('Your thread could not be saved. Allow browser storage or free some space, then try again.'); }
-  state = next;
+    storage.setItem(STATE_KEY, JSON.stringify(nextThread));
+  } catch {
+    throw new Error('Your thread could not be saved. Allow browser storage or free some space, then try again.');
+  }
+  state = nextThread;
   // De volledige route is al bewaard; een fout in deze extra namenlijst mag die niet blokkeren.
   try {
-    storage.setItem('visitedTopics', JSON.stringify(next.steps.map((step) => step.topic)));
+    const visitedNames = [];
+    for (const step of nextThread.steps) visitedNames.push(step.topic);
+    storage.setItem('visitedTopics', JSON.stringify(visitedNames));
   } catch { /* threadState blijft de bron voor navigatie en bezochte onderwerpen. */ }
 }
 function element(tag, value, className) {
-  const node = document.createElement(tag);
-  if (value) node.textContent = value;
-  if (className) node.className = className;
-  return node;
+  const htmlElement = document.createElement(tag);
+  if (value) htmlElement.textContent = value;
+  if (className) htmlElement.className = className;
+  return htmlElement;
 }
 function link(value, href, className) {
-  const node = element('a', value, className);
-  node.href = href;
-  return node;
+  const linkElement = element('a', value, className);
+  linkElement.href = href;
+  return linkElement;
 }
+// Een onleesbare wachttijd mag de pagina niet blokkeren.
 function nextRequestAt() {
-  try { return Number(localStorage.getItem('threadNextRequestAt')) || 0; } catch { return 0; }
+  try {
+    return Number(storage.getItem('threadNextRequestAt')) || 0;
+  } catch {
+    return 0;
+  }
 }
 function setCooldown(seconds) {
-  try { localStorage.setItem('threadNextRequestAt', String(Date.now() + seconds * 1000)); } catch { /* Server throttling still applies. */ }
+  const nextRequestTime = Date.now() + seconds * 1000;
+  try {
+    storage.setItem('threadNextRequestAt', String(nextRequestTime));
+  } catch { /* De server blijft aanvragen zelf begrenzen. */ }
 }
+// Toon of de ontdekknop beschikbaar is of nog moet wachten.
 function refreshButton() {
   const button = getElement('generate-connections');
   if (!button) return;
@@ -77,19 +91,27 @@ function refreshButton() {
   clearTimeout(cooldownTimer);
   if (seconds && !busy) cooldownTimer = setTimeout(refreshButton, 1000);
 }
-function currentIndex() { return requestedStep(state, location.search); }
+function currentIndex() {
+  return requestedStep(state, location.search);
+}
 function showMissing() {
   getElement('flow-content').hidden = true;
   getElement('missing-thread').hidden = false;
 }
 
 function asset(id, source, alt = '') {
-  const node = getElement(id);
-  if (!node) return;
-  node.hidden = !source;
-  if (source) { node.src = source; node.alt = alt; }
-  else { node.removeAttribute?.('src'); node.alt = ''; }
+  const imageElement = getElement(id);
+  if (!imageElement) return;
+  imageElement.hidden = !source;
+  if (source) {
+    imageElement.src = source;
+    imageElement.alt = alt;
+  } else {
+    imageElement.removeAttribute('src');
+    imageElement.alt = '';
+  }
 }
+// Houd de fotograaf, bron en licentie bij de gebruikte afbeelding.
 function imageCredit(container, image) {
   if (!container) return;
   container.replaceChildren();
@@ -98,75 +120,102 @@ function imageCredit(container, image) {
   const details = element('details', '', 'image-credit');
   details.append(element('summary', 'Image credit'));
   details.append(element('span', image.artist + ' · '));
-  const source = link(image.title || 'Wikimedia Commons', image.sourceUrl);
-  source.target = '_blank'; source.rel = 'noopener noreferrer';
-  details.append(source, element('span', ' · ' + image.license));
+  const sourceLink = link(image.title || 'Wikimedia Commons', image.sourceUrl);
+  sourceLink.target = '_blank';
+  sourceLink.rel = 'noopener noreferrer';
+  details.append(sourceLink, element('span', ' · ' + image.license));
   if (image.licenseUrl) details.append(link('License', image.licenseUrl));
   container.append(details);
 }
-function loadImage(photo, fallback, src, alt, credit, image = null, wrapper = null) {
+function loadImage(photo, fallback, imageUrl, alternativeText, credit, image = null, wrapper = null) {
   if (!photo) return;
   // Laat de ontworpen fallback staan totdat de foto echt geladen is.
   photo.hidden = true;
   if (fallback) fallback.hidden = false;
   if (wrapper) wrapper.hidden = true;
   imageCredit(credit, null);
-  if (!src) { photo.removeAttribute?.('src'); return; }
+  if (!imageUrl) {
+    photo.removeAttribute('src');
+    return;
+  }
   // Een verborgen lazy-foto kan blijven wachten. Laad de maximaal drie kaartfoto's meteen.
   photo.loading = 'eager';
   photo.decoding = 'async';
-  photo.alt = alt;
-  photo.onload = () => {
+  photo.alt = alternativeText;
+  photo.onload = function showLoadedPhoto() {
     photo.hidden = false;
     if (fallback) fallback.hidden = true;
     if (wrapper) wrapper.hidden = false;
     imageCredit(credit, image);
   };
-  photo.onerror = () => {
+  photo.onerror = function showFallbackImage() {
     photo.hidden = true;
     if (fallback) fallback.hidden = false;
     if (wrapper) wrapper.hidden = true;
     imageCredit(credit, null);
   };
-  photo.src = src;
+  photo.src = imageUrl;
   if (photo.complete && photo.naturalWidth > 0) photo.onload();
 }
 function showTopicImage(photo, fallback, topic, category, credit, wrapper, image) {
-  const framing = image?.framing || imagePresentation(topic, category, { image, storage });
-  if (!(photo.className || '').includes('thread-subject-photo')) photo.className = ((photo.className || '') + ' thread-subject-photo').trim();
+  let framing = image && image.framing;
+  if (!framing) framing = imagePresentation(topic, category, { image, storage });
+  const photoClasses = photo.className || '';
+  if (!photoClasses.includes('thread-subject-photo')) {
+    photo.className = (photoClasses + ' thread-subject-photo').trim();
+  }
   photo.setAttribute('data-image-kind', framing.kind);
   photo.setAttribute('style', 'object-fit: ' + framing.fit + '; object-position: ' + framing.position + ';');
-  loadImage(photo, fallback, image?.url, topic, credit, image?.local ? null : image, wrapper);
+  let imageUrl;
+  if (image) imageUrl = image.url;
+  let imageSource = image;
+  if (image && image.local) imageSource = null;
+  loadImage(photo, fallback, imageUrl, topic, credit, imageSource, wrapper);
 }
 async function renderTopicImage(photo, fallback, topic, category, credit, wrapper = null) {
   // Eerst de bestaande foto/cache; alleen zonder foto vragen we de openbare bron op.
-  const resolved = topicImage(topic, category, { storage });
-  showTopicImage(photo, fallback, topic, category, credit, wrapper, resolved);
-  if (!resolved) {
-    const version = renderVersion;
-    const image = await resolveTopicImage(topic, category, { storage });
-    if (version === renderVersion && image) {
-      showTopicImage(photo, fallback, topic, category, credit, wrapper, image);
-    }
-  }
+  const savedImage = topicImage(topic, category, { storage });
+  showTopicImage(photo, fallback, topic, category, credit, wrapper, savedImage);
+  if (savedImage) return;
+  const requestedRenderVersion = renderVersion;
+  const image = await resolveTopicImage(topic, category, { storage });
+  // Een laat antwoord hoort niet bij een inmiddels vernieuwd scherm.
+  if (requestedRenderVersion !== renderVersion || !image) return;
+  showTopicImage(photo, fallback, topic, category, credit, wrapper, image);
 }
+// Bewaar brongegevens alleen als deze stap nog bij dezelfde thread hoort.
 function rememberProfile(index, profile) {
-  const latest = loadState(storage);
-  if (!latest || latest.id !== state.id || latest.steps[index]?.topic !== state.steps[index]?.topic) return;
-  const step = latest.steps[index];
-  const aliases = [...new Set([step.topic, profile.title])].filter(name => validTopic(name, 200));
-  if (JSON.stringify(step.aliases) === JSON.stringify(aliases) && step.category) return;
-  const steps = latest.steps.slice();
-  steps[index] = { ...step, aliases, category: step.category || profile.category };
-  try { saveThread({ ...latest, steps }); }
-  catch { /* Reading public content must still work when storage is full. */ }
+  const latestThread = loadState(storage);
+  if (!latestThread || latestThread.id !== state.id) return;
+  if (latestThread.steps[index]?.topic !== state.steps[index]?.topic) return;
+  const step = latestThread.steps[index];
+  const alternativeNames = [];
+  for (const name of [step.topic, profile.title]) {
+    if (validTopic(name, 200) && !alternativeNames.includes(name)) alternativeNames.push(name);
+  }
+  if (JSON.stringify(step.aliases) === JSON.stringify(alternativeNames) && step.category) return;
+  const steps = latestThread.steps.slice();
+  // Kopieer de bestaande velden voordat we deze stap aanpassen.
+  const updatedStep = { ...step };
+  updatedStep.aliases = alternativeNames;
+  updatedStep.category = step.category || profile.category;
+  steps[index] = updatedStep;
+  const updatedThread = { ...latestThread };
+  updatedThread.steps = steps;
+  try {
+    saveThread(updatedThread);
+  } catch { /* Openbare informatie blijft leesbaar als de opslag vol is. */ }
 }
+// Vul onbekende onderwerpen aan met informatie van Wikipedia.
 async function hydrateTopic(index, step) {
-  const version = renderVersion;
-  if (designTopic(step.topic, step.category)) return; // Existing editorial and image are authoritative for this design.
+  const requestedRenderVersion = renderVersion;
+  if (designTopic(step.topic, step.category)) return; // Bekende onderwerpen houden hun ontworpen tekst en beeld.
   const profile = await getTopicProfile(step.topic, step.category);
-  if (version !== renderVersion || !profile) {
-    if (version === renderVersion && page === 'topic') setText('article-one', 'A reliable introduction is not available for this topic yet. You can still explore connections, or try a more specific title.');
+  if (requestedRenderVersion !== renderVersion || !profile) {
+    if (requestedRenderVersion === renderVersion && page === 'topic') {
+      setText('article-one',
+        'A reliable introduction is not available for this topic yet. You can still explore connections, or try a more specific title.');
+    }
     return;
   }
   rememberProfile(index, profile);
@@ -176,23 +225,27 @@ async function hydrateTopic(index, step) {
     const article = quickReadContent(profile);
     setText('topic-intro-copy', article.introduction);
     setText('article-lead', article.heading);
-    for (const [at, id] of ['article-one', 'article-two', 'article-three'].entries()) {
-      setText(id, article.paragraphs[at] || '');
-      getElement(id).hidden = !article.paragraphs[at];
+    let paragraphIndex = 0;
+    for (const paragraphId of ['article-one', 'article-two', 'article-three']) {
+      const paragraphText = article.paragraphs[paragraphIndex] || '';
+      setText(paragraphId, paragraphText);
+      getElement(paragraphId).hidden = !paragraphText;
+      paragraphIndex += 1;
     }
     const oneLiner = topicOneLiner(step.topic, step.category, { profile, generated: step.oneLiner || step.via?.topicOneLiner });
     getElement('article-takeaway').hidden = !oneLiner;
     setText('article-takeaway-copy', oneLiner || '');
     setText('read-time', article.readTime);
-    const source = getElement('article-source');
-    source.hidden = false;
-    source.replaceChildren(link('Wikipedia · ' + profile.title, profile.sourceUrl), element('span', ' · Excerpt, '),
+    const articleSource = getElement('article-source');
+    articleSource.hidden = false;
+    articleSource.replaceChildren(link('Wikipedia · ' + profile.title, profile.sourceUrl), element('span', ' · Excerpt, '),
       link('CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'));
   }
 }
-function heading(textId, artId, value, source) {
+// Toon de titel als tekst of als bestaand ontwerpbeeld.
+function heading(textId, artworkId, value, source) {
   setText(textId, value);
-  asset(artId, source);
+  asset(artworkId, source);
   const textElement = getElement(textId);
   if (textElement) {
     if (source) {
@@ -204,29 +257,48 @@ function heading(textId, artId, value, source) {
     }
   }
   if (textId === 'from-name' || textId === 'to-name') {
-    const parent = getElement(textId)?.parentElement;
+    const titleContainer = textElement && textElement.parentElement;
     const metrics = DESIGN.metrics[source];
-    if (parent && metrics) {
-      const right = metrics.width - metrics.left - metrics.renderWidth;
+    if (titleContainer && metrics) {
+      const rightSpacing = metrics.width - metrics.left - metrics.renderWidth;
       const titleStyle = '--art-height: ' + metrics.height + 'px; '
         + '--art-left: ' + metrics.left + 'px; '
         + '--art-top: ' + metrics.top + 'px; '
-        + '--art-right: ' + right + 'px';
-      parent.setAttribute('style', titleStyle);
-    } else parent?.removeAttribute('style');
+        + '--art-right: ' + rightSpacing + 'px';
+      titleContainer.setAttribute('style', titleStyle);
+    } else if (titleContainer) {
+      titleContainer.removeAttribute('style');
+    }
   }
 }
 function theme(topic, category) {
-  document.body.dataset.theme = (designCategory(topic, category) || 'neutral').toLowerCase();
-  document.body.dataset.subject = designTopic(topic, category)?.name.toLowerCase().replaceAll(' ', '-') || 'unknown';
+  const themeName = designCategory(topic, category) || 'neutral';
+  document.body.dataset.theme = themeName.toLowerCase();
+  const subject = designTopic(topic, category);
+  let subjectName = 'unknown';
+  if (subject) {
+    subjectName = subject.name.toLowerCase();
+    subjectName = subjectName.replaceAll(' ', '-') || 'unknown';
+  }
+  document.body.dataset.subject = subjectName;
 }
-function selection(index, latest = state) {
-  const raw = new URLSearchParams(location.search).get('choice');
-  let at = -1;
-  if (raw !== null && /^\d+$/.test(raw)) at = Number(raw);
-  return { at, connection: latest?.steps[index]?.results?.[at] || null };
+// Lees de gekozen kaart uit de URL; een ongeldige keuze levert geen verbinding op.
+function selection(index, savedThread = state) {
+  const searchParameters = new URLSearchParams(location.search);
+  const choiceText = searchParameters.get('choice');
+  let connectionIndex = -1;
+  if (choiceText !== null && /^\d+$/.test(choiceText)) connectionIndex = Number(choiceText);
+  let connection = null;
+  const selectedStep = savedThread && savedThread.steps[index];
+  if (selectedStep && selectedStep.results) {
+    connection = selectedStep.results[connectionIndex] || null;
+  }
+  return { connectionIndex, connection };
 }
-function choiceUrl(file, index, at) { return stepUrl(file, state, index) + '&choice=' + at; }
+function choiceUrl(file, stepIndex, connectionIndex) {
+  return stepUrl(file, state, stepIndex) + '&choice=' + connectionIndex;
+}
+// Toon de introductie zonder de bestaande vormgeving te veranderen.
 function renderIntro(index, step) {
   const subject = designTopic(step.topic, step.category);
   const category = designCategory(step.topic, step.category);
@@ -235,7 +307,9 @@ function renderIntro(index, step) {
   getElement('intro-photo').className = 'intro-photo is-public';
   renderTopicImage(getElement('intro-photo'), getElement('intro-fallback'), step.topic, step.category, getElement('image-credit'));
   getElement('intro-progress').hidden = Boolean(subject);
-  getElement('intro-card').className = 'figma-intro-card' + (subject ? '' : ' is-dynamic');
+  const introCard = getElement('intro-card');
+  introCard.className = 'figma-intro-card';
+  if (!subject) introCard.className = 'figma-intro-card is-dynamic';
   setText('topic-category', category || 'Culture');
   if (subject) {
     document.body.dataset.figmaNode = subject.introNode;
@@ -246,6 +320,7 @@ function renderIntro(index, step) {
   getElement('intro-next').href = stepUrl('topic.html', state, index);
   hydrateTopic(index, step);
 }
+// Toon de Quick Read en eventuele eerder gevonden verbindingen.
 function renderRead(index, step) {
   const subject = designTopic(step.topic, step.category);
   theme(step.topic, step.category);
@@ -256,10 +331,11 @@ function renderRead(index, step) {
     'Device Control': [108, 1.144, 15.824], Endless: [54, 1.664, 15.772],
     'Experimental Film': [90, 1.472, 13.388], 'Derek Jarman': [45, 1.472, 13.388], Blue: [45, 1.472, 13.388]
   };
-  const frame = subject ? titleFrames[subject.name] : [0, 0, 0];
-  const pageStyle = '--title-height: ' + frame[0] + 'px; '
-    + '--title-left: ' + frame[1] + 'px; '
-    + '--title-top: ' + frame[2] + 'px';
+  let titleFrame = [0, 0, 0];
+  if (subject) titleFrame = titleFrames[subject.name];
+  const pageStyle = '--title-height: ' + titleFrame[0] + 'px; '
+    + '--title-left: ' + titleFrame[1] + 'px; '
+    + '--title-top: ' + titleFrame[2] + 'px';
   getElement('topic-page').setAttribute('style', pageStyle);
   if (subject) {
     document.body.dataset.figmaNode = subject.readNode;
@@ -273,14 +349,18 @@ function renderRead(index, step) {
   setText('article-two', subject?.paragraphs[1] || '');
   getElement('article-two').hidden = !subject?.paragraphs[1];
   getElement('article-three').hidden = true;
-  setText('read-time', subject ? '4 MIN READ' : 'QUICK READ');
+  let readTime = 'QUICK READ';
+  if (subject) readTime = '4 MIN READ';
+  setText('read-time', readTime);
   const oneLiner = topicOneLiner(step.topic, step.category, { generated: step.oneLiner || step.via?.topicOneLiner });
   getElement('article-takeaway').hidden = !oneLiner;
   setText('article-takeaway-copy', oneLiner || '');
   hydrateTopic(index, step);
   setText('unverified-notice', NOTICE);
   showResults(index);
-  getElement('discover-link').hidden = Boolean(filterConnections(step.results || [], visitedTopics(state)).connections.length);
+  const savedResults = step.results || [];
+  const newConnections = filterConnections(savedResults, visitedTopics(state)).connections;
+  getElement('discover-link').hidden = newConnections.length > 0;
 }
 function renderSubject(prefix, name, category, title) {
   getElement(prefix + '-subject').setAttribute('data-category', category || 'neutral');
@@ -289,30 +369,39 @@ function renderSubject(prefix, name, category, title) {
   renderTopicImage(getElement(prefix + '-photo'), getElement(prefix + '-fallback'), name, category, getElement(prefix + '-credit'));
 }
 function renderSelection(index, step) {
-  const { at, connection } = selection(index);
-  if (!connection) { showMissing(); return; }
-  const profile = designPair(step.topic, connection.topicName);
-  const role = page === 'pair' ? 'pairLabel' : 'connectionLabel';
-  const root = page === 'pair' ? profile?.pairNode : profile?.connectionNode;
+  const selectedChoice = selection(index);
+  const connection = selectedChoice.connection;
+  if (!connection) {
+    showMissing();
+    return;
+  }
+  const pairDesign = designPair(step.topic, connection.topicName);
+  let labelRole = 'connectionLabel';
+  let designNode = pairDesign?.connectionNode;
+  if (page === 'pair') {
+    labelRole = 'pairLabel';
+    designNode = pairDesign?.pairNode;
+  }
   theme(step.topic, step.category);
-  if (root) document.body.dataset.figmaNode = root;
-  renderSubject('from', step.topic, designCategory(step.topic, step.category), designLabel(step.topic, role, root));
-  renderSubject('to', connection.topicName, connection.category, designLabel(connection.topicName, role, root));
-  const known = designTopic(step.topic, step.category);
-  if (known) {
-    asset('thread-logo', known.logo, 'THREAD');
-    asset('header-arrow', known.backIcon);
+  if (designNode) document.body.dataset.figmaNode = designNode;
+  renderSubject('from', step.topic, designCategory(step.topic, step.category), designLabel(step.topic, labelRole, designNode));
+  renderSubject('to', connection.topicName, connection.category, designLabel(connection.topicName, labelRole, designNode));
+  const knownSubject = designTopic(step.topic, step.category);
+  if (knownSubject) {
+    asset('thread-logo', knownSubject.logo, 'THREAD');
+    asset('header-arrow', knownSubject.backIcon);
   }
   if (page === 'pair') {
-    asset('pair-thread', profile?.thread || 'assets/reveal-thread.svg');
+    asset('pair-thread', pairDesign?.thread || 'assets/reveal-thread.svg');
     getElement('pair-back').href = stepUrl('reveal.html', state, index);
-    getElement('reveal-connection').href = choiceUrl('connection.html', index, at);
+    getElement('reveal-connection').href = choiceUrl('connection.html', index, selectedChoice.connectionIndex);
   } else {
     getElement('connection-back').href = stepUrl('reveal.html', state, index);
     setText('connection-text', connection.explanation);
     const oneLiner = relationshipLine(connection.explanation, connection.oneLiner, step.topic, connection.topicName);
     setText('takeaway-text', oneLiner || '');
-    if (getElement('takeaway-text').parentElement) getElement('takeaway-text').parentElement.hidden = !oneLiner;
+    const takeawayContainer = getElement('takeaway-text').parentElement;
+    if (takeawayContainer) takeawayContainer.hidden = !oneLiner;
     setText('connection-notice', NOTICE);
     if (connection.sourceUrl) getElement('connection-source').href = connection.sourceUrl;
     else {
@@ -321,35 +410,42 @@ function renderSelection(index, step) {
     }
   }
 }
+// Controleer de gekozen verbinding opnieuw voordat de thread verdergaat.
 async function continueWith(index, connection) {
   try {
     const requestThreadId = state.id;
-    const visitedKeys = visitedTopics(state).map(topicKey);
-    if (visitedKeys.includes(topicKey(connection.topicName))) {
-      throw new Error('You have already visited this topic. Choose a new connection.');
+    const connectionKey = topicKey(connection.topicName);
+    for (const visitedName of visitedTopics(state)) {
+      if (topicKey(visitedName) === connectionKey) {
+        throw new Error('You have already visited this topic. Choose a new connection.');
+      }
     }
     let profile = null;
     if (!designArtwork(connection.topicName, connection.category)) {
       profile = await getTopicProfile(connection.topicName, connection.category);
     }
-    const latest = loadState(storage);
-    if (!latest || latest.id !== requestThreadId) throw new Error('This thread changed in another tab. Reload to continue.');
+    const latestThread = loadState(storage);
+    if (!latestThread || latestThread.id !== requestThreadId) throw new Error('This thread changed in another tab. Reload to continue.');
     if (profile) {
-      const latestVisitedKeys = visitedTopics(latest).map(topicKey);
+      const latestVisitedKeys = [];
+      for (const visitedName of visitedTopics(latestThread)) latestVisitedKeys.push(topicKey(visitedName));
       for (const alias of profile.aliases) {
         if (latestVisitedKeys.includes(topicKey(alias))) {
           throw new Error('You have already visited this subject under another name. Choose a new connection.');
         }
       }
     }
-    saveThread(continueThread(latest, index, connection));
+    saveThread(continueThread(latestThread, index, connection));
     location.href = stepUrl('intro.html', state, index + 1);
-  } catch (error) { message(error.message); }
+  } catch (error) {
+    message(error.message);
+  }
 }
+// Blokkeer dubbel klikken terwijl de gekozen verbinding wordt verwerkt.
 async function continueSelected() {
   const index = currentIndex();
   if (index < 0) return;
-  const { connection } = selection(index);
+  const connection = selection(index).connection;
   if (!connection) return;
   const button = getElement('continue-connection');
   if (button.disabled) return;
@@ -363,13 +459,13 @@ async function continueSelected() {
 
 function showResults(index) {
   // Maak kaarten met DOM-elementen en textContent: AI-tekst wordt nooit HTML.
-  const results = getElement('ai-results');
-  results.replaceChildren();
-  const saved = state.steps[index].results;
-  if (saved === null) return;
-  const connections = filterConnections(saved, visitedTopics(state)).connections;
+  const resultsContainer = getElement('ai-results');
+  resultsContainer.replaceChildren();
+  const savedConnections = state.steps[index].results;
+  if (savedConnections === null) return;
+  const connections = filterConnections(savedConnections, visitedTopics(state)).connections;
   if (!connections.length) {
-    results.append(element('p', 'No connections to new topics were returned. You can try again or choose another starting point.', 'flow-status'));
+    resultsContainer.append(element('p', 'No connections to new topics were returned. You can try again or choose another starting point.', 'flow-status'));
     return;
   }
   for (const connection of connections) {
@@ -379,7 +475,13 @@ function showResults(index) {
     if (subject) card.setAttribute('data-subject', subject.name.toLowerCase().replaceAll(' ', '-'));
     const body = element('div', '', 'card-body');
     const title = element('h2', connection.topicName, 'flow-card-title');
-    const cardHeading = DESIGN.cardHeadings.find(item => item.text.toLowerCase() === connection.topicName.toLowerCase());
+    let cardHeading = null;
+    for (const headingDesign of DESIGN.cardHeadings) {
+      if (headingDesign.text.toLowerCase() === connection.topicName.toLowerCase()) {
+        cardHeading = headingDesign;
+        break;
+      }
+    }
     if (subject && cardHeading) {
       title.textContent = '';
       title.append(element('span', connection.topicName, 'flow-visually-hidden'));
@@ -390,32 +492,40 @@ function showResults(index) {
     }
     body.append(element('p', connection.category, 'card-category'), title,
       element('p', connection.explanation, 'flow-explanation'));
-    const source = connection.sourceUrl ? link('Source ↗', connection.sourceUrl, 'flow-source')
-      : element('span', 'Source link unavailable', 'flow-source');
-    source.target = '_blank';
-    source.rel = 'noopener noreferrer';
-    source.referrerPolicy = 'no-referrer';
-    body.append(source);
+    let sourceElement;
+    if (connection.sourceUrl) {
+      sourceElement = link('Source ↗', connection.sourceUrl, 'flow-source');
+    } else {
+      sourceElement = element('span', 'Source link unavailable', 'flow-source');
+    }
+    sourceElement.target = '_blank';
+    sourceElement.rel = 'noopener noreferrer';
+    sourceElement.referrerPolicy = 'no-referrer';
+    body.append(sourceElement);
     const button = element('button', 'Explore', 'flow-button flow-continue');
     button.type = 'button';
     const arrow = element('span', '', 'flow-card-arrow');
     const icon = element('img');
     icon.src = CONNECTION_ARROWS[connection.category];
     icon.alt = '';
-    icon.width = 16; icon.height = 16;
+    icon.width = 16;
+    icon.height = 16;
     arrow.setAttribute('aria-hidden', 'true');
     arrow.append(icon);
     button.append(arrow);
     button.setAttribute('aria-label', 'Continue Thread to ' + connection.topicName);
-    button.addEventListener('click', () => {
-      location.href = choiceUrl('connection.html', index, saved.indexOf(connection));
-    });
+    button.onclick = function openConnection() {
+      const connectionIndex = savedConnections.indexOf(connection);
+      location.href = choiceUrl('connection.html', index, connectionIndex);
+    };
     body.append(button);
     card.append(body);
     {
       const picture = element('div', '', 'card-image');
       const fallback = element('div', '', 'cultural-fallback');
-      const ribbon = element('img'); ribbon.src = 'assets/reveal-thread.svg'; ribbon.alt = '';
+      const ribbon = element('img');
+      ribbon.src = 'assets/reveal-thread.svg';
+      ribbon.alt = '';
       fallback.append(ribbon);
       const photo = element('img');
       photo.className = 'connection-photo';
@@ -429,7 +539,7 @@ function showResults(index) {
       card.append(picture, credit);
       renderTopicImage(photo, fallback, connection.topicName, connection.category, credit);
     }
-    results.append(card);
+    resultsContainer.append(card);
   }
 }
 
@@ -438,26 +548,33 @@ async function discoverConnections(index) {
   if (busy || nextRequestAt() > Date.now()) return;
   const requestThreadId = state.id;
   const requestTopic = state.steps[index].topic;
-  const context = topicEvidence(requestTopic, state.steps[index].category, { storage });
+  const topicContext = topicEvidence(requestTopic, state.steps[index].category, { storage });
   busy = true;
   message('');
   const controller = new AbortController();
   activeRequest = controller;
-  const timeout = setTimeout(() => controller.abort(), 25000);
+  const requestTimeout = setTimeout(function cancelSlowRequest() {
+    controller.abort();
+  }, 25000);
   setCooldown(10);
   getElement('loading-connections').hidden = false;
   getElement('ai-results').setAttribute('aria-busy', 'true');
   refreshButton();
   try {
     const requestBody = { topic: requestTopic, excludedTopics: visitedTopics(state) };
-    if (context) requestBody.topicContext = context;
+    if (topicContext) requestBody.topicContext = topicContext;
     const response = await fetch('/.netlify/functions/cloudflare-connections', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(requestBody), signal: controller.signal
     });
     if (response.status === 429) {
       const seconds = Number(response.headers.get('Retry-After'));
-      setCooldown(Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds, 86400) : 60);
+      // Gebruik een veilige standaard als de server geen geldige wachttijd geeft.
+      let cooldownSeconds = 60;
+      if (Number.isFinite(seconds) && seconds > 0) {
+        cooldownSeconds = Math.min(seconds, 86400);
+      }
+      setCooldown(cooldownSeconds);
     }
     let data;
     try {
@@ -467,31 +584,36 @@ async function discoverConnections(index) {
     }
     if (!response.ok) {
       // Toon vaste foutteksten: een serverfout kan ongewenste technische gegevens bevatten.
-      if (response.status === 429) throw new Error('The request limit has been reached. Wait for the countdown before trying again. The free daily allowance may need to reset.');
+      if (response.status === 429) {
+        throw new Error('The request limit has been reached. Wait for the countdown before trying again. The free daily allowance may need to reset.');
+      }
       if (response.status === 503) throw new Error('Connections are temporarily unavailable. Please try again later.');
       if (response.status === 504) throw new Error('The connection request timed out. Please try again later.');
       throw new Error('We could not get valid connections. Please try again later.');
     }
     if (!validResults(data)) throw new Error('The server returned incomplete or unsafe connections. No results were accepted.');
-    const latest = loadState(storage);
-    if (controller.signal.aborted || !latest || latest.id !== requestThreadId || latest.steps[index]?.topic !== requestTopic) {
+    const latestThread = loadState(storage);
+    if (controller.signal.aborted || !latestThread || latestThread.id !== requestThreadId || latestThread.steps[index]?.topic !== requestTopic) {
       throw new Error('This thread changed in another tab. Reload to continue.');
     }
-    const filtered = filterConnections(data.connections, visitedTopics(latest));
+    const filteredResults = filterConnections(data.connections, visitedTopics(latestThread));
     // Vervang alleen de aangevraagde stap; behoud de rest van de route.
-    const steps = latest.steps.slice();
-    const savedStep = { ...steps[index], results: filtered.connections };
+    const steps = latestThread.steps.slice();
+    const savedStep = { ...steps[index] };
+    savedStep.results = filteredResults.connections;
     delete savedStep.diagnostics;
     if (data.topicOneLiner) savedStep.oneLiner = data.topicOneLiner;
     steps[index] = savedStep;
-    saveThread({ ...latest, steps });
+    const updatedThread = { ...latestThread };
+    updatedThread.steps = steps;
+    saveThread(updatedThread);
     showResults(index);
-    const count = filtered.connections.length;
-    getElement('generate-connections').hidden = count > 0;
+    const connectionCount = filteredResults.connections.length;
+    getElement('generate-connections').hidden = connectionCount > 0;
     let summary = '';
-    if (count === 1) {
+    if (connectionCount === 1) {
       summary = '1 connection to explore. Fewer suitable new connections were available this time.';
-    } else if (count === 2) {
+    } else if (connectionCount === 2) {
       summary = '2 connections to explore. Fewer suitable new connections were available this time.';
     }
     setText('result-summary', summary);
@@ -504,7 +626,7 @@ async function discoverConnections(index) {
       message(error.message);
     }
   } finally {
-    clearTimeout(timeout);
+    clearTimeout(requestTimeout);
     activeRequest = null;
     busy = false;
     getElement('loading-connections').hidden = true;
@@ -515,48 +637,58 @@ async function discoverConnections(index) {
 
 function renderRoute(index) {
   // Elke opgeslagen stap krijgt een nummer, een onderwerp en een categoriekleur.
-  const list = getElement('visited-topics');
+  const routeList = getElement('visited-topics');
   const routeColors = { Music: 'music', Film: 'film', Books: 'literature', Art: 'art', Photography: 'photography', Fashion: 'fashion' };
-  list.replaceChildren();
-  for (const [at, stop] of state.steps.entries()) {
-    const item = element('li', '', 'route-stop');
-    const topicLink = link(stop.topic, stepUrl('intro.html', state, at), 'route-name flow-route-topic');
-    const known = designTopic(stop.topic, stop.category);
-    if (known) {
-      const order = DESIGN.catalog.indexOf(known);
+  routeList.replaceChildren();
+  let stepIndex = 0;
+  for (const step of state.steps) {
+    const routeItem = element('li', '', 'route-stop');
+    const topicLink = link(step.topic, stepUrl('intro.html', state, stepIndex), 'route-name flow-route-topic');
+    const knownSubject = designTopic(step.topic, step.category);
+    if (knownSubject) {
+      const artworkIndex = DESIGN.catalog.indexOf(knownSubject);
       const title = element('img');
-      title.src = 'assets/figma/route-title-' + order + '.svg';
+      title.src = 'assets/figma/route-title-' + artworkIndex + '.svg';
       title.alt = '';
       topicLink.textContent = '';
-      topicLink.append(element('span', stop.topic, 'flow-visually-hidden'), title);
+      topicLink.append(element('span', step.topic, 'flow-visually-hidden'), title);
     }
-    item.append(element('span', String(at + 1), 'route-number'), topicLink);
-    const category = designCategory(stop.topic, stop.category);
-    if (category) item.append(element('span', category, `route-category route-${routeColors[category]}`));
-    list.append(item);
+    routeItem.append(element('span', String(stepIndex + 1), 'route-number'), topicLink);
+    const category = designCategory(step.topic, step.category);
+    if (category) routeItem.append(element('span', category, `route-category route-${routeColors[category]}`));
+    routeList.append(routeItem);
+    stepIndex += 1;
   }
   getElement('resume-route').href = stepUrl('intro.html', state, state.steps.length - 1);
   getElement('page-back').href = stepUrl('intro.html', state, index);
 }
 
+// Herstel de opgeslagen thread en toon de huidige pagina.
 function renderPage() {
   renderVersion++;
   state = loadState(storage);
   if (page === 'home' || page === 'start') {
-    if (!getElement('resume-thread')) return; // Inactive legacy pages have no Resume control.
+    const resumeLink = getElement('resume-thread');
+    if (!resumeLink) return; // Oudere pagina's hebben niet altijd een hervatlink.
     if (state) {
-      getElement('resume-thread').href = stepUrl('intro.html', state, state.steps.length - 1);
-      getElement('resume-thread').hidden = false;
-      setText('resume-thread', `Continue your thread: ${state.steps.at(-1).topic}`);
-    } else getElement('resume-thread').hidden = true;
+      const lastStepIndex = state.steps.length - 1;
+      resumeLink.href = stepUrl('intro.html', state, lastStepIndex);
+      resumeLink.hidden = false;
+      resumeLink.textContent = 'Continue your thread: ' + state.steps[lastStepIndex].topic;
+    } else resumeLink.hidden = true;
     return;
   }
   const index = currentIndex();
-  if (index < 0) { showMissing(); return; }
+  if (index < 0) {
+    showMissing();
+    return;
+  }
   getElement('flow-content').hidden = false;
   getElement('missing-thread').hidden = true;
   const step = state.steps[index];
-  document.title = `THREAD — ${page === 'route' ? 'Your thread' : step.topic}`;
+  let pageTitle = step.topic;
+  if (page === 'route') pageTitle = 'Your thread';
+  document.title = 'THREAD — ' + pageTitle;
   setText('current-topic', step.topic);
   setText('topic-category', step.category || 'Your starting point');
   if (page !== 'topic') setText('step-count', `Step ${index + 1} of your thread`);
@@ -570,9 +702,16 @@ function renderPage() {
       backButton.href = 'start.html';
     }
   }
-  if (getElement('intro-link')) getElement('intro-link').href = stepUrl('intro.html', state, index);
-  if (getElement('discover-link')) getElement('discover-link').href = stepUrl('reveal.html', state, index) + (step.results === null ? '&discover=1' : '');
-  if (getElement('route-link')) getElement('route-link').href = stepUrl('route.html', state, index);
+  const introLink = getElement('intro-link');
+  if (introLink) introLink.href = stepUrl('intro.html', state, index);
+  const discoverLink = getElement('discover-link');
+  if (discoverLink) {
+    let discoverUrl = stepUrl('reveal.html', state, index);
+    if (step.results === null) discoverUrl += '&discover=1';
+    discoverLink.href = discoverUrl;
+  }
+  const routeLink = getElement('route-link');
+  if (routeLink) routeLink.href = stepUrl('route.html', state, index);
   if (page === 'intro') renderIntro(index, step);
   if (page === 'topic') renderRead(index, step);
   if (page === 'pair' || page === 'connection') renderSelection(index, step);
@@ -586,22 +725,27 @@ function renderPage() {
     }
     showResults(index);
     refreshButton();
-    getElement('generate-connections').hidden = Boolean(filterConnections(state.steps[index].results || [], visitedTopics(state)).connections.length);
+    const savedResults = step.results || [];
+    const newConnections = filterConnections(savedResults, visitedTopics(state)).connections;
+    getElement('generate-connections').hidden = newConnections.length > 0;
   }
   if (page === 'route') renderRoute(index);
 }
 
+// Koppel zoeken en verrassingsknoppen aan hun eigen acties.
 function setupStartPage() {
-  const supplied = new URLSearchParams(location.search).get('topic');
-  if (supplied && validTopic(supplied)) getElement('topic-input').value = supplied;
+  const searchParameters = new URLSearchParams(location.search);
+  const suppliedTopic = searchParameters.get('topic');
+  if (suppliedTopic && validTopic(suppliedTopic)) getElement('topic-input').value = suppliedTopic;
   // Ondersteunt alleen nog de bewaarde, niet-actieve artist-pickerpagina.
-  for (const button of document.querySelectorAll?.('[data-start-topic]') || []) {
-    button.addEventListener('click', () => {
+  for (const button of document.querySelectorAll('[data-start-topic]')) {
+    button.onclick = function startSelectedArtist() {
       getElement('topic-input').value = button.dataset.startTopic;
       getElement('start-thread-form').requestSubmit();
-    });
+    };
   }
-  getElement('surprise-topic').addEventListener('click', startSurpriseThread);
+  getElement('surprise-topic').onclick = startSurpriseThread;
+  // Gebruik submit zodat zoeken met Enter ook blijft werken.
   getElement('start-thread-form').addEventListener('submit', startSearchThread);
 }
 function startSearchThread(event) {
@@ -611,21 +755,29 @@ function startSearchThread(event) {
 }
 function startSurpriseThread() {
   // Kies uit de vaste culturele lijst en vermijd de laatst gekozen verrassing.
-  let previous;
-  try { previous = storage.getItem('threadLastSurprise'); } catch { /* Opslaan wordt hieronder gecontroleerd. */ }
-  const current = previous || state?.steps[0]?.topic || getElement('topic-input').value;
-  const topic = surpriseTopic(current);
+  let previousTopic;
+  try {
+    previousTopic = storage.getItem('threadLastSurprise');
+  } catch { /* Opslaan wordt hieronder gecontroleerd. */ }
+  let currentTopic = previousTopic;
+  if (!currentTopic && state) currentTopic = state.steps[0].topic;
+  if (!currentTopic) currentTopic = getElement('topic-input').value;
+  const topic = surpriseTopic(currentTopic);
   if (startTopic(topic, SURPRISE_CATEGORIES[topic])) {
-    try { storage.setItem('threadLastSurprise', topic); } catch { /* De thread zelf is al opgeslagen. */ }
+    try {
+      storage.setItem('threadLastSurprise', topic);
+    } catch { /* De thread zelf is al opgeslagen. */ }
   }
 }
 function startTopic(topic, category = null) {
   try {
     if (!validTopic(topic)) throw new Error('Enter one cultural topic between 1 and 160 characters, without control characters.');
-    const next = newThread(topic, crypto.randomUUID());
-    next.steps[0].category = category;
-    saveThread(next);
-    try { localStorage.removeItem('selectedConnection'); } catch { /* Oude opgeslagen selectie mag weg. */ }
+    const nextThread = newThread(topic, crypto.randomUUID());
+    nextThread.steps[0].category = category;
+    saveThread(nextThread);
+    try {
+      storage.removeItem('selectedConnection');
+    } catch { /* Oude opgeslagen selectie mag weg. */ }
     location.href = stepUrl('intro.html', state, 0);
     return true;
   } catch (error) {
@@ -633,17 +785,27 @@ function startTopic(topic, category = null) {
     return false;
   }
 }
+// Koppel alleen knoppen die bij deze pagina horen.
 if (page === 'start') setupStartPage();
-if (page === 'connection') getElement('continue-connection').addEventListener('click', continueSelected);
-if (page === 'connections') getElement('generate-connections').addEventListener('click', () => {
-  const index = currentIndex();
-  if (index >= 0) return discoverConnections(index);
+if (page === 'connection') getElement('continue-connection').onclick = continueSelected;
+if (page === 'connections') {
+  getElement('generate-connections').onclick = function discoverCurrentConnections() {
+    const index = currentIndex();
+    if (index >= 0) return discoverConnections(index);
+  };
+}
+// Stop lopende aanvragen en timers wanneer de gebruiker de pagina verlaat.
+window.addEventListener('pagehide', function stopPageRequests() {
+  if (activeRequest) activeRequest.abort();
+  clearTimeout(cooldownTimer);
 });
-window.addEventListener('pagehide', () => { activeRequest?.abort(); clearTimeout(cooldownTimer); });
 window.addEventListener('pageshow', renderPage);
-window.addEventListener('storage', (event) => {
+window.addEventListener('storage', function handleStorageChange(event) {
   // clear() uit een ander tabblad heeft geen sleutel; ook dan is de route veranderd.
-  if (event.key === STATE_KEY || event.key === null) { activeRequest?.abort(); renderPage(); }
+  if (event.key === STATE_KEY || event.key === null) {
+    if (activeRequest) activeRequest.abort();
+    renderPage();
+  }
   if (event.key === 'threadNextRequestAt' || event.key === null) refreshButton();
 });
 renderPage();

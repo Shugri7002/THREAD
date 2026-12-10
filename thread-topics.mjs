@@ -17,43 +17,51 @@ const TOPIC_ALIASES = [
   ['Untitled Film Still #21', 'Untitled Film Still #21 (City Girl)', 'Untitled Film Still 21', 'Untitled Film Stills No. 21']
 ];
 export function topicKey(value) {
-  const key = normalizeTopic(value);
-  for (const group of TOPIC_ALIASES) {
+  const comparisonName = normalizeTopic(value);
+  for (const alternativeNames of TOPIC_ALIASES) {
     // De eerste naam van iedere groep is de vaste naam voor het vergelijken.
-    const canonicalName = group[0];
-    for (const alias of group) {
-      if (normalizeTopic(alias) === key) return normalizeTopic(canonicalName);
+    const canonicalName = alternativeNames[0];
+    for (const alternativeName of alternativeNames) {
+      if (normalizeTopic(alternativeName) === comparisonName) {
+        return normalizeTopic(canonicalName);
+      }
     }
   }
-  return key;
+  return comparisonName;
 }
+// Verzamel de hoofdnamen en alternatieve namen zonder dubbele vermeldingen.
 export function visitedTopics(state) {
-  const names = [];
+  const visitedNames = [];
   for (const step of state.steps) {
-    const stepNames = [step.topic, ...(step.aliases || [])];
-    for (const name of stepNames) {
-      if (!names.includes(name)) names.push(name);
+    if (!visitedNames.includes(step.topic)) visitedNames.push(step.topic);
+    const alternativeNames = step.aliases || [];
+    for (const alternativeName of alternativeNames) {
+      if (!visitedNames.includes(alternativeName)) visitedNames.push(alternativeName);
     }
   }
-  return names;
+  return visitedNames;
 }
-export function filterConnections(connections, excluded = []) {
-  const visitedKeys = excluded.map(topicKey);
+// Bewaar alleen nieuwe onderwerpen; tel waarom andere verbindingen afvallen.
+export function filterConnections(connections, excludedTopics = []) {
+  const visitedKeys = [];
+  for (const topic of excludedTopics) {
+    visitedKeys.push(topicKey(topic));
+  }
   const suggestedKeys = [];
   const reasons = { visited: 0, duplicate: 0 };
-  const kept = [];
-  for (const item of connections) {
-    const key = topicKey(item.topicName);
-    if (visitedKeys.includes(key)) {
+  const newConnections = [];
+  for (const connection of connections) {
+    const comparisonName = topicKey(connection.topicName);
+    if (visitedKeys.includes(comparisonName)) {
       reasons.visited++;
       continue;
     }
-    if (suggestedKeys.includes(key)) {
+    if (suggestedKeys.includes(comparisonName)) {
       reasons.duplicate++;
       continue;
     }
-    suggestedKeys.push(key);
-    kept.push(item);
+    suggestedKeys.push(comparisonName);
+    newConnections.push(connection);
   }
-  return { connections: kept, reasons };
+  return { connections: newConnections, reasons };
 }
