@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>THREAD — Start Your Thread</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="thread-figma.css">
+  <script type="module" src="thread-flow.js"></script>
+</head>
+<body class="figma-body flow-body figma-start" data-thread-page="start">
+  <a class="flow-skip" href="#main-content">Skip to content</a>
+  <div class="page flow-page figma-page">
+    <header class="figma-header category-header"><a href="index.html" aria-label="THREAD home"><img src="assets/figma/2328-6586-imgThreadLogoExactTrace3.svg" alt="THREAD" id="thread-logo" width="85" height="30"></a></header>
+    <main id="main-content"><section id="search" class="figma-search start-search">
+  <h1 class="flow-title">WHERE WILL YOUR THREAD BEGIN?</h1>
+  <form id="start-thread-form">
+    <label class="flow-input-label flow-visually-hidden" for="topic-input">Cultural topic</label>
+    <input id="topic-input" name="topic" type="text" maxlength="160" required placeholder="Search for anything cultural..." aria-describedby="topic-help" autocomplete="off">
+    <p id="topic-help" class="start-categories">Music · Film · Books · Art · Photography · Fashion</p>
+    <button class="flow-button" type="submit">Start Your Thread</button>
+    <p class="start-divider">OR START SOMEWHERE UNEXPECTED</p>
+    <button id="surprise-topic" class="flow-button flow-button-secondary" type="button">SURPRISE ME</button>
+    <p id="flow-error" class="flow-error" role="alert" hidden></p>
+  </form>
+  <p class="flow-note">Starting a new thread replaces the one saved in this browser.</p>
+  <nav class="figma-utility" aria-label="Thread navigation"><a id="resume-thread" href="route.html" hidden>Resume Thread</a><a href="index.html">Home</a></nav>
+</section></main>
+  </div>
+  <noscript><p class="flow-status">Enable JavaScript to start and save a thread.</p></noscript>
+</body>
+</html>

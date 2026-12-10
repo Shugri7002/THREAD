@@ -1,0 +1,17 @@
+<svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="11" height="11" fill="#1E1E1E"/>
+<g id="Frame">
+<rect width="390" height="844" transform="translate(-345.916 -382.583)" fill="white"/>
+<g id="Category grid">
+<g id="Film card">
+<g id="Arrow button">
+<rect x="-9.41626" y="-9.41602" width="29" height="29" rx="14.5" fill="#D4FF60"/>
+<rect x="-9.41626" y="-9.41602" width="29" height="29" rx="14.5" stroke="#4200F6"/>
+<g id="arrow-right">
+<path id="Vector" d="M1 5.0838H9.1676M5.0838 9.1676L9.1676 5.0838L5.0838 1" stroke-width="2" stroke-linecap="round" stroke="#4200F6"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</svg>

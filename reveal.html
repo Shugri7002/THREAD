@@ -1,55 +1,33 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>THREAD - The Connection</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>THREAD — Discover connections</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="thread-figma.css">
+  <script type="module" src="thread-flow.js"></script>
 </head>
-<body>
-    <main class="page">
-        <header class="header">
-            <a class="logo" href="index.html">THREAD</a>
-        </header>
-
-        <div class="route">
-            <span>FRANK OCEAN</span>
-            <span></span>
-            <span id="selected-route"></span>
-        </div>
-
-        <section class="intro">
-            <h1 class="title">THE<br>CONNECTION</h1>
-        </section>
-
-        <section class="reveal-pair">
-            <article>
-                <div class="placeholder small-image"></div>
-                <p class="pill">MUSIC</p>
-                <h2 class="small-name">FRANK OCEAN</h2>
-            </article>
-
-            <article>
-                <div class="placeholder small-image"></div>
-                <p class="pill" id="selected-category"></p>
-                <h2 class="small-name" id="selected-name"></h2>
-            </article>
-        </section>
-
-        <section class="reveal">
-            <p id="connection-text"></p>
-            <div class="takeaway">
-                <p class="label">IN ONE LINE</p>
-                <p id="takeaway-text"></p>
-            </div>
-        </section>
-
-        <button class="reveal-button" type="button">
-            <span>CONTINUE THREAD</span>
-            <span>&rarr;</span>
-        </button>
-    </main>
-
-    <script src="script.js"></script>
+<body class="figma-body flow-body " data-thread-page="connections">
+  <a class="flow-skip" href="#main-content">Skip to content</a>
+  <div class="page flow-page figma-page">
+    <header class="figma-header "><a href="index.html" aria-label="THREAD home"><img src="assets/quick-logo.svg" alt="THREAD" id="thread-logo" width="85" height="30"></a><a id="intro-link" class="figma-nav-arrow" href="intro.html" aria-label="Back to topic introduction"><img src="assets/intro-back-arrow.svg" alt="" id="header-arrow" width="16" height="16"></a></header>
+    <main id="main-content"><section id="missing-thread" class="flow-section" hidden>
+  <h1 class="flow-title">Find your next thread.</h1><p>This step or connection is no longer saved in this browser.</p>
+  <a class="flow-button" href="start.html">Start Your Thread</a><a class="flow-text-link" href="route.html">View your thread</a><a class="flow-text-link" href="index.html">Back to Home</a>
+</section><div id="flow-content">
+  <section class="connection-list figma-choices">
+    <div><h1 class="section-title"><img src="assets/figma/nextHeading-2328-6122.svg" alt="Where to next?"></h1><p class="section-copy">Choose one connection to continue your thread</p></div>
+    <div><p class="flow-eyebrow">FOLLOWING THE THREAD FROM</p><h2 id="current-topic" class="flow-subtitle"></h2><p id="step-count" class="flow-note"></p></div>
+    <p id="unverified-notice" class="flow-note"></p><button id="generate-connections" class="flow-button" type="button">Discover connections</button>
+    <p id="loading-connections" class="flow-status" role="status" hidden>Looking for meaningful cultural connections…</p>
+    <p id="flow-error" class="flow-error" role="alert" hidden></p><p id="result-summary" class="flow-note" role="status"></p>
+    <div id="ai-results" class="connection-cards" role="region" aria-label="AI-generated connections" aria-live="polite" aria-busy="false"></div>
+    <img class="route-progress" src="assets/quick-route.svg" alt="" width="350" height="6"><nav class="figma-utility" aria-label="Thread actions"><a id="route-link" href="route.html">View your thread</a><a href="start.html">Start with a new topic</a></nav>
+  </section>
+</div></main>
+  </div>
+  <noscript><p class="flow-status">Enable JavaScript to start and save a thread.</p></noscript>
 </body>
 </html>

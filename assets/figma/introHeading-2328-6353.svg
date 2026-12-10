@@ -1,0 +1,31 @@
+<svg width="302" height="63" viewBox="0 0 302 63" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="302" height="63" fill="#1E1E1E"/>
+<g id="74">
+<rect width="390" height="844" transform="translate(-44 -132)" fill="#D4FF60"/>
+<g id="Intro content">
+<rect width="390" height="764" transform="translate(-44 -52)" fill="#4200F6"/>
+<g id="Frank Ocean visual">
+<rect x="-24" y="-32" width="350" height="620" rx="14" fill="#D4FF60"/>
+<g id="Intro heading">
+<path id="Title" d="M23.52 23.68C26.16 24.68 27.36 26.52 27.36 29.6C27.36 34.8 24.36 37 16.56 37H1.28V12.12H16.76C23.6 12.12 26.84 14.08 26.84 18.2C26.84 20.68 25.8 22.6 23.52 23.56V23.68ZM13.36 21.92C14.48 21.92 15.04 21.4 15.04 20.24C15.04 19.08 14.48 18.56 13.36 18.56H13V21.92H13.36ZM13.4 30.4C14.6 30.4 15.2 29.84 15.2 28.6C15.2 27.36 14.6 26.8 13.4 26.8H13V30.4H13.4ZM40.8516 27.8H48.9716V37H29.1316V12.12H40.8516V27.8ZM63.6475 37.64C54.6475 37.64 50.7675 34.12 50.7675 26V12.12H62.4875V25.68C62.4875 27.2 62.7275 27.6 63.6475 27.6C64.5675 27.6 64.8075 27.2 64.8075 25.68V12.12H76.5275V26C76.5275 34.12 72.6475 37.64 63.6475 37.64ZM98.3772 19.72H90.2172V21.12H97.5372V28H90.2172V29.4H98.3772V37H78.8972V12.12H98.3772V19.72Z" fill="#4200F6"/>
+<g id="Progress" clip-path="url(#clip0_0_1)">
+<path id="Progress label" d="M1.5 61V57.124H0.096V56.008L2.7 53.536H5.016V61H1.5ZM7.7595 61L10.6035 53.536H13.3155L10.4715 61H7.7595ZM15.836 58.636H18.2C18.452 58.636 18.548 58.576 18.548 58.408C18.548 58.24 18.452 58.18 18.2 58.18H16.376V56.356H18.2C18.452 56.356 18.548 56.296 18.548 56.128C18.548 55.96 18.452 55.9 18.2 55.9H15.872V53.704C17 53.44 17.84 53.344 18.872 53.344C20.816 53.344 21.824 54.1 21.824 55.576C21.824 56.272 21.476 56.86 20.912 57.124V57.172C21.644 57.532 22.016 58.132 22.016 58.96C22.016 60.412 20.84 61.192 18.656 61.192C17.72 61.192 16.964 61.096 15.848 60.832L15.836 58.636Z" fill="#4200F6"/>
+<g id="Progress markers" clip-path="url(#clip1_0_1)">
+<rect id="Progress marker" x="33" y="55" width="15" height="2" rx="1" fill="#4200F6"/>
+<rect id="Progress marker_2" opacity="0.55" x="53" y="55" width="5" height="2" rx="1" fill="#4200F6"/>
+<rect id="Progress marker_3" opacity="0.55" x="63" y="55" width="5" height="2" rx="1" fill="#4200F6"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_1">
+<rect width="68" height="14" fill="white" transform="translate(0 49)"/>
+</clipPath>
+<clipPath id="clip1_0_1">
+<rect width="35" height="2" fill="white" transform="translate(33 55)"/>
+</clipPath>
+</defs>
+</svg>
