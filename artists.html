@@ -1,70 +1,105 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="no-referrer">
-  <title>THREAD — Choose your starting artist</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="thread-figma.css">
-  <script type="module" src="thread-flow.js"></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>THREAD — Choose your starting artist</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="thread-figma.css">
+    <script type="module" src="thread-flow.js"></script>
 </head>
 <body class="figma-body flow-body figma-artists" data-thread-page="start">
-  <a class="flow-skip" href="#main-content">Skip to content</a>
-  <div class="page flow-page figma-page">
-    <header class="figma-header artist-header"><a href="index.html" aria-label="THREAD home"><img src="assets/figma/2328-6586-imgThreadLogoExactTrace3.svg" alt="THREAD" id="thread-logo" width="85" height="30"></a><a id="page-back" class="figma-nav-arrow" href="start.html" aria-label="Back to Start"><img src="assets/intro-back-arrow.svg" alt="" id="header-arrow" width="16" height="16"></a></header>
-    <main id="main-content"><section class="artist-picker" data-figma-node="2328:6586">
-  <h1><img src="assets/figma/artistHeading-2328-6586.svg" alt="Choose your starting artist"></h1><p>Start with a sound you already love.</p>
-  <div class="artist-grid"><button id="artist-0" class="artist-tile" type="button" data-start-topic="Frank Ocean" aria-label="Start a thread with Frank Ocean">
-    
-    <img src="assets/figma/2328-6586-imgEditableCardBackgroundAndCornerCutout5.png" alt="" class="artist-portrait">
-    <img src="assets/figma/identity-2328-6637.svg" alt="Frank Ocean" class="artist-label" style="left: 18.790737%; top: 94.861444%">
-    <span class="artist-arrow"><img src="assets/explore-cinema-arrow.svg" alt=""></span>
-  </button>
-<button id="artist-1" class="artist-tile" type="button" data-start-topic="Kendrick Lamar" aria-label="Start a thread with Kendrick Lamar">
-    <img src="assets/figma/2328-6586-imgEditableCardBackgroundAndCornerCutout.svg" alt="" class="artist-card-shape">
-    <img src="assets/figma/2328-6586-imgEditableCardBackgroundAndCornerCutout1.png" alt="" class="artist-portrait">
-    <img src="assets/figma/identity-2328-6610.svg" alt="Kendrick Lamar" class="artist-label" style="left: 15.883761%; top: 94.366395%">
-    <span class="artist-arrow"><img src="assets/explore-fashion-arrow.svg" alt=""></span>
-  </button>
-<button id="artist-2" class="artist-tile" type="button" data-start-topic="SZA" aria-label="Start a thread with SZA">
-    <img src="assets/figma/2328-6586-imgEditableCardBackgroundAndCornerCutout.svg" alt="" class="artist-card-shape">
-    <img src="assets/figma/2328-6586-imgEditableCardBackgroundAndCornerCutout2.png" alt="" class="artist-portrait">
-    <img src="assets/figma/identity-2328-6617.svg" alt="SZA" class="artist-label" style="left: 31.482501%; top: 94.361318%">
-    <span class="artist-arrow"><img src="assets/explore-fashion-arrow.svg" alt=""></span>
-  </button>
-<button id="artist-3" class="artist-tile" type="button" data-start-topic="Travis Scott" aria-label="Start a thread with Travis Scott">
-    
-    <img src="assets/figma/2328-6586-imgEditableCardBackgroundAndCornerCutout6.png" alt="" class="artist-portrait">
-    <img src="assets/figma/identity-2328-6644.svg" alt="Travis Scott" class="artist-label" style="left: 18.709263%; top: 94.856368%">
-    <span class="artist-arrow"><img src="assets/explore-cinema-arrow.svg" alt=""></span>
-  </button>
-<button id="artist-4" class="artist-tile" type="button" data-start-topic="A$AP Rocky" aria-label="Start a thread with A$AP Rocky">
-    
-    <img src="assets/figma/2328-6586-imgEditableCardBackgroundAndCornerCutout7.png" alt="" class="artist-portrait">
-    <img src="assets/figma/identity-2328-6651.svg" alt="A$AP Rocky" class="artist-label" style="left: 18.604651%; top: 94.589022%">
-    <span class="artist-arrow"><img src="assets/explore-cinema-arrow.svg" alt=""></span>
-  </button>
-<button id="artist-5" class="artist-tile" type="button" data-start-topic="The Weeknd" aria-label="Start a thread with The Weeknd">
-    <img src="assets/figma/2328-6586-imgEditableCardBackgroundAndCornerCutout.svg" alt="" class="artist-card-shape">
-    <img src="assets/figma/2328-6586-imgEditableCardBackgroundAndCornerCutout4.png" alt="" class="artist-portrait">
-    <img src="assets/figma/identity-2328-6625.svg" alt="The Weeknd" class="artist-label" style="left: 22.197635%; top: 94.445438%">
-    <span class="artist-arrow"><img src="assets/explore-fashion-arrow.svg" alt=""></span>
-  </button></div>
-</section><section id="search" class="figma-search">
-  <h2 class="flow-title">Start your thread</h2><p>Search any cultural topic. No category needed.</p>
-  <form id="start-thread-form">
-    <label class="flow-input-label" for="topic-input">Cultural topic</label>
-    <input id="topic-input" name="topic" type="text" maxlength="160" required placeholder="An artist, a film, a book…" aria-describedby="topic-help" autocomplete="off">
-    <p id="topic-help" class="flow-note">1–160 characters. Sent to Cloudflare Workers AI. Avoid private information.</p>
-    <button class="flow-button" type="submit">Start Your Thread</button>
-    <button id="surprise-topic" class="flow-button flow-button-secondary" type="button">Surprise Me</button>
-    <p id="surprise-status" class="flow-note" role="status"></p><p id="flow-error" class="flow-error" role="alert" hidden></p>
-  </form>
-  <p class="flow-note">Starting a new thread replaces the one saved in this browser.</p>
-  <nav class="figma-utility" aria-label="Thread navigation"><a href="route.html">Resume Thread</a><a href="index.html">Home</a></nav>
-</section></main>
-  </div>
-  <noscript><p class="flow-status">Enable JavaScript to start and save a thread.</p></noscript>
+<a class="flow-skip" href="#main-content">Skip to content</a>
+<div class="page flow-page figma-page">
+    <header class="figma-header artist-header"><a href="index.html" aria-label="THREAD home"><img
+            src="assets/figma/2328-6586-imgThreadLogoExactTrace3.svg" alt="THREAD" id="thread-logo" width="85"
+            height="30"></a><a id="page-back" class="figma-nav-arrow" href="start.html" aria-label="Back to Start"><img
+            src="assets/intro-back-arrow.svg" alt="" id="header-arrow" width="16" height="16"></a></header>
+    <main id="main-content">
+        <section class="artist-picker" data-figma-node="2328:6586">
+            <h1><img src="assets/figma/artistHeading-2328-6586.svg" alt="Choose your starting artist"></h1>
+            <p>Start with a sound you already love.</p>
+            <div class="artist-grid">
+                <button id="artist-0" class="artist-tile" type="button" data-start-topic="Frank Ocean"
+                        aria-label="Start a thread with Frank Ocean">
+
+                    <img src="assets/figma/2328-6586-imgEditableCardBackgroundAndCornerCutout5.png" alt=""
+                         class="artist-portrait">
+                    <img src="assets/figma/identity-2328-6637.svg" alt="Frank Ocean" class="artist-label"
+                         style="left: 18.790737%; top: 94.861444%">
+                    <span class="artist-arrow"><img src="assets/explore-cinema-arrow.svg" alt=""></span>
+                </button>
+                <button id="artist-1" class="artist-tile" type="button" data-start-topic="Kendrick Lamar"
+                        aria-label="Start a thread with Kendrick Lamar">
+                    <img src="assets/figma/2328-6586-imgEditableCardBackgroundAndCornerCutout.svg" alt=""
+                         class="artist-card-shape">
+                    <img src="assets/figma/2328-6586-imgEditableCardBackgroundAndCornerCutout1.png" alt=""
+                         class="artist-portrait">
+                    <img src="assets/figma/identity-2328-6610.svg" alt="Kendrick Lamar" class="artist-label"
+                         style="left: 15.883761%; top: 94.366395%">
+                    <span class="artist-arrow"><img src="assets/explore-fashion-arrow.svg" alt=""></span>
+                </button>
+                <button id="artist-2" class="artist-tile" type="button" data-start-topic="SZA"
+                        aria-label="Start a thread with SZA">
+                    <img src="assets/figma/2328-6586-imgEditableCardBackgroundAndCornerCutout.svg" alt=""
+                         class="artist-card-shape">
+                    <img src="assets/figma/2328-6586-imgEditableCardBackgroundAndCornerCutout2.png" alt=""
+                         class="artist-portrait">
+                    <img src="assets/figma/identity-2328-6617.svg" alt="SZA" class="artist-label"
+                         style="left: 31.482501%; top: 94.361318%">
+                    <span class="artist-arrow"><img src="assets/explore-fashion-arrow.svg" alt=""></span>
+                </button>
+                <button id="artist-3" class="artist-tile" type="button" data-start-topic="Travis Scott"
+                        aria-label="Start a thread with Travis Scott">
+
+                    <img src="assets/figma/2328-6586-imgEditableCardBackgroundAndCornerCutout6.png" alt=""
+                         class="artist-portrait">
+                    <img src="assets/figma/identity-2328-6644.svg" alt="Travis Scott" class="artist-label"
+                         style="left: 18.709263%; top: 94.856368%">
+                    <span class="artist-arrow"><img src="assets/explore-cinema-arrow.svg" alt=""></span>
+                </button>
+                <button id="artist-4" class="artist-tile" type="button" data-start-topic="A$AP Rocky"
+                        aria-label="Start a thread with A$AP Rocky">
+
+                    <img src="assets/figma/2328-6586-imgEditableCardBackgroundAndCornerCutout7.png" alt=""
+                         class="artist-portrait">
+                    <img src="assets/figma/identity-2328-6651.svg" alt="A$AP Rocky" class="artist-label"
+                         style="left: 18.604651%; top: 94.589022%">
+                    <span class="artist-arrow"><img src="assets/explore-cinema-arrow.svg" alt=""></span>
+                </button>
+                <button id="artist-5" class="artist-tile" type="button" data-start-topic="The Weeknd"
+                        aria-label="Start a thread with The Weeknd">
+                    <img src="assets/figma/2328-6586-imgEditableCardBackgroundAndCornerCutout.svg" alt=""
+                         class="artist-card-shape">
+                    <img src="assets/figma/2328-6586-imgEditableCardBackgroundAndCornerCutout4.png" alt=""
+                         class="artist-portrait">
+                    <img src="assets/figma/identity-2328-6625.svg" alt="The Weeknd" class="artist-label"
+                         style="left: 22.197635%; top: 94.445438%">
+                    <span class="artist-arrow"><img src="assets/explore-fashion-arrow.svg" alt=""></span>
+                </button>
+            </div>
+        </section>
+        <section id="search" class="figma-search">
+            <h2 class="flow-title">Start your thread</h2>
+            <p>Search any cultural topic. No category needed.</p>
+            <form id="start-thread-form">
+                <label class="flow-input-label" for="topic-input">Cultural topic</label>
+                <input id="topic-input" name="topic" type="text" maxlength="160" required
+                       placeholder="An artist, a film, a book…" aria-describedby="topic-help" autocomplete="off">
+                <p id="topic-help" class="flow-note">1–160 characters. Sent to Cloudflare Workers AI. Avoid private
+                    information.</p>
+                <button class="flow-button" type="submit">Start Your Thread</button>
+                <button id="surprise-topic" class="flow-button flow-button-secondary" type="button">Surprise Me</button>
+                <p id="surprise-status" class="flow-note" role="status"></p>
+                <p id="flow-error" class="flow-error" role="alert" hidden></p>
+            </form>
+            <p class="flow-note">Starting a new thread replaces the one saved in this browser.</p>
+            <nav class="figma-utility" aria-label="Thread navigation"><a href="route.html">Resume Thread</a><a
+                    href="index.html">Home</a></nav>
+        </section>
+    </main>
+</div>
+<noscript><p class="flow-status">Enable JavaScript to start and save a thread.</p></noscript>
 </body>
 </html>
